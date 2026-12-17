@@ -9,7 +9,30 @@ const slugs = (collection: string) =>
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => `/${collection}/${file.replace(/\.mdx$/, "")}`);
 
-const PAGES = [...slugs("projets"), ...slugs("veille")];
+const VEILLE_PAGES = slugs("veille");
+
+test("chaque fiche projet reprend le titre, le résumé et le statut du catalogue", async ({ page }) => {
+  await page.goto("/projets");
+  const targets = await page.locator("[data-poster]").evaluateAll((posters) =>
+    posters.map((poster) => ({
+      href: poster.getAttribute("href") ?? "",
+      title: poster.getAttribute("data-title") ?? "",
+      summary: poster.querySelector("p")?.textContent ?? "",
+    })),
+  );
+  expect(targets.length).toBeGreaterThan(0);
+
+  for (const { href, title, summary } of targets) {
+    await page.goto(href);
+    const article = page.getByRole("article", { name: title });
+    await expect(article.getByRole("heading")).toHaveText(title);
+    await expect(article.getByRole("paragraph")).toHaveText(summary);
+    expect(summary.length).toBeGreaterThan(0);
+    await expect(article.getByText("En cours", { exact: true })).toBeVisible();
+    await expect(article.getByRole("link")).toHaveAttribute("href", "/projets");
+    await expect(article.locator("dl, .prose, nav")).toHaveCount(0);
+  }
+});
 
 test("chaque ligne de la veille est un lien nommé par son seul titre", async ({ page }) => {
   await page.goto("/veille");
@@ -78,8 +101,8 @@ test.describe("présentation de la veille", () => {
   });
 });
 
-test.describe("fiches projet et articles de veille", () => {
-  for (const url of PAGES) {
+test.describe("articles de veille", () => {
+  for (const url of VEILLE_PAGES) {
     test(`${url} : sommaire relié aux intertitres, générique et suite`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(url);
@@ -110,7 +133,7 @@ test.describe("fiches projet et articles de veille", () => {
 
   test("sur téléphone, la fiche ne déborde pas et le sommaire s'efface", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const url of PAGES) {
+    for (const url of [...slugs("projets"), ...VEILLE_PAGES]) {
       await page.goto(url);
       await expect(page.getByRole("navigation", { name: "Séquences" })).toBeHidden();
       const overflow = await page.evaluate(

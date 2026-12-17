@@ -10,7 +10,7 @@ import { getProjects } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Projets systèmes et réseaux",
   description:
-    "Lab Active Directory sous Windows Server 2025, homelab Proxmox et OPNsense, app macOS : mes projets d'étudiant BTS SIO SISR, chacun avec sa fiche détaillée.",
+    "Mes projets en cours : un lab Active Directory sous Windows Server 2025, un homelab Proxmox et Docker, et une app macOS.",
   alternates: { canonical: "/projets" },
 };
 
@@ -21,8 +21,7 @@ export default async function ProjetsPage() {
     <>
       <section aria-labelledby="catalog-title" className="px-gutter pt-12 pb-20 md:pt-[12vh] md:pb-[14vh]">
         <PageHeader id="catalog-title" title="Tous les projets">
-          En entreprise, en formation ou chez moi : chaque projet a sa fiche, avec le contexte,
-          l&apos;installation, les pannes rencontrées et le résultat.
+          Mes projets en entreprise, en formation et chez moi.
         </PageHeader>
         <Catalog projects={projects} />
       </section>

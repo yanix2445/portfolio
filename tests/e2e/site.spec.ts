@@ -50,7 +50,7 @@ test.describe("en-têtes de sécurité", () => {
 });
 
 test.describe("contenu MDX", () => {
-  test("une entrée listée ouvre sa page de détail avec son corps", async ({ page }) => {
+  test("un projet du catalogue ouvre sa fiche récapitulative", async ({ page }) => {
     await page.goto("/projets");
     const firstEntry = page.getByRole("main").getByRole("listitem").getByRole("link").first();
     // L'affiche montre un titre court : le titre complet de la fiche est porté par le lien.
@@ -61,7 +61,7 @@ test.describe("contenu MDX", () => {
 
     await expect(page).toHaveURL(/\/projets\/[\w-]+$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-    await expect(page.locator("article time")).toBeVisible();
+    await expect(page.getByRole("article").getByText("En cours", { exact: true })).toBeVisible();
   });
 
   test("un slug inconnu répond 404", async ({ page }) => {
