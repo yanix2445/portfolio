@@ -30,3 +30,15 @@
 ### Limits
 
 - Vérifications de rendu sur Chromium en émulation — un contrôle sur iPhone physique permettrait de confirmer le comportement dans Safari.
+
+## Round 2
+
+- Diff: `84b7ed9...eebfaf8`
+- Uncommitted changes: yes
+- Axes: functional, relevancy
+- Verdict: approve, because the mobile documentation matches the implementation and Yanis confirmed the layout on his iPhone.
+
+### Criteria
+
+- [x] Le point mineur du premier passage est résolu. La documentation distingue les animations de l’accueil et du catalogue, précise le comportement de la navigation et explique quand le synopsis est masqué — `aidd_docs/memory/design.md:36`, `aidd_docs/memory/design.md:50`, `aidd_docs/memory/design.md:70`.
+- [x] Yanis a testé la refonte sur son iPhone et validé le rendu le 17 décembre 2026 — `aidd_docs/memory/testing.md:27`.
