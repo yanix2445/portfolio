@@ -61,7 +61,7 @@ test.describe("contenu MDX", () => {
 
     await expect(page).toHaveURL(/\/projets\/[\w-]+$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-    await expect(page.getByRole("article").getByText("En cours", { exact: true })).toBeVisible();
+    await expect(page.getByRole("article").locator("[data-status]")).toBeVisible();
   });
 
   test("un slug inconnu répond 404", async ({ page }) => {

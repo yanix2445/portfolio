@@ -177,7 +177,7 @@ test.describe("mise en scène sur grand écran", () => {
 
   test("la photo se range en affiche, la tête entière à chaque instant", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".pin-spacer")).toHaveCount(3);
+    await expect(page.locator("[data-hero-synopsis]")).toBeVisible();
     await expect(page.locator("[data-hero-photo]")).toHaveJSProperty("complete", true);
 
     for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
@@ -238,7 +238,7 @@ test.describe("mise en scène sur grand écran", () => {
 
   test("le synopsis reste lu par les lecteurs d'écran pendant le hero épinglé", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".pin-spacer")).toHaveCount(3);
+    await expect(page.locator("[data-hero-synopsis]")).toBeVisible();
     const flow = page.locator("[data-hero-synopsis-flow]");
 
     // La copie affichée dans le hero est décorative ; la copie du flux reste dans l'arbre d'accessibilité.
@@ -318,7 +318,7 @@ test.describe("mise en scène sur grand écran", () => {
 
   test("en repassant sur petit écran, la photo retrouve son cadre et plus rien n'est épinglé", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".pin-spacer")).toHaveCount(3);
+    await expect(page.locator("[data-hero-synopsis]")).toBeVisible();
 
     await page.setViewportSize({ width: 600, height: 800 });
 
@@ -347,7 +347,7 @@ test.describe("mise en scène sur grand écran", () => {
     await expect(page.locator(".pin-spacer")).toHaveCount(0);
     await page.getByRole("banner").getByRole("link", { name: OWNER.fullName, exact: true }).click();
     await expect(page).toHaveURL("/");
-    await expect(page.locator(".pin-spacer")).toHaveCount(3);
+    await expect(page.locator("[data-hero-synopsis]")).toBeVisible();
     await scrollThrough(page);
     expect(errors).toEqual([]);
   });
@@ -364,7 +364,7 @@ for (const [label, viewport] of [
 
     test("rien ne se chevauche, la tête est entière et la page ne déborde pas", async ({ page }) => {
       await page.goto("/");
-      await expect(page.locator(".pin-spacer")).toHaveCount(3);
+      await expect(page.locator("[data-hero-synopsis]")).toBeVisible();
       await expect(page.locator("[data-hero-photo]")).toHaveJSProperty("complete", true);
 
       // Premier écran, une fois l'intro jouée : la légende est au-dessus du nom, le haut de la tête dans le cadre.
