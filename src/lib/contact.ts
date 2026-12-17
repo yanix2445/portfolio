@@ -45,7 +45,7 @@ export const HONEYPOT_FIELD = "contact_hp";
 export const MESSAGE_COUNTER_FROM = 0.8;
 
 export const CONTACT_MESSAGES = {
-  success: "Message envoyé. Un e-mail de confirmation vous attend : je vous réponds sous 48 à 72 h.",
+  success: "Message envoyé. Je vous répondrai sous 48 à 72 h.",
   invalid: "Certains champs sont à corriger.",
   challenge: "La vérification anti-spam n'a pas abouti. Réessayez dans un instant.",
   failure: "Le message n'a pas pu être envoyé. Réessayez plus tard, ou écrivez-moi par e-mail.",

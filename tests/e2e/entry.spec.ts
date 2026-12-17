@@ -17,18 +17,20 @@ test("chaque fiche projet reprend le titre, le résumé et le statut du catalogu
     posters.map((poster) => ({
       href: poster.getAttribute("href") ?? "",
       title: poster.getAttribute("data-title") ?? "",
+      status: poster.querySelector("[data-status]")?.textContent ?? "",
       summary: poster.querySelector("p")?.textContent ?? "",
     })),
   );
   expect(targets.length).toBeGreaterThan(0);
 
-  for (const { href, title, summary } of targets) {
+  for (const { href, title, summary, status } of targets) {
     await page.goto(href);
     const article = page.getByRole("article", { name: title });
     await expect(article.getByRole("heading")).toHaveText(title);
     await expect(article.getByRole("paragraph")).toHaveText(summary);
     expect(summary.length).toBeGreaterThan(0);
-    await expect(article.getByText("En cours", { exact: true })).toBeVisible();
+    expect(status).not.toBe("");
+    await expect(article.locator("[data-status]")).toHaveText(status);
     await expect(article.getByRole("link")).toHaveAttribute("href", "/projets");
     await expect(article.locator("dl, .prose, nav")).toHaveCount(0);
   }

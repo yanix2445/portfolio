@@ -179,7 +179,7 @@ export function Catalog({ projects }: { projects: readonly Project[] }) {
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-[1.6vw] min-[110rem]:grid-cols-4">
             {visible.map((project) => (
               <li key={project.slug} className={POSTER_SLOT}>
-                <Poster project={project} index={projects.indexOf(project)} heading="h2" plain />
+                <Poster project={project} heading="h2" />
               </li>
             ))}
           </ul>

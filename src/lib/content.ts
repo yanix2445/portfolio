@@ -86,7 +86,7 @@ export async function getEntry(
   return { slug, metadata, Content };
 }
 
-export type Outline = {
+type Outline = {
   headings: Heading[];
   /** Temps de lecture estimé, en minutes. */
   minutes: number;

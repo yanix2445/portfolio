@@ -1,4 +1,4 @@
-import { entryStaticParams } from "@/components/content/entry-page";
+import { entryStaticParams } from "@/components/content/entry-route";
 import { SHARE_ALT, SHARE_SIZE, entryShareImage } from "@/components/seo/entry-share-image";
 
 // L'image de partage de chaque fiche, générée au build : voir `entry-share-image.tsx`.

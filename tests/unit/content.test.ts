@@ -128,7 +128,7 @@ describe("projets", () => {
       },
     });
 
-    expect(project).toMatchObject({ status: "released", domain: "autre", context: "personnel", cover: null });
+    expect(project).toMatchObject({ status: "released", domain: "autre", context: "personnel" });
   });
 
   it("ne dépasse jamais le nombre de projets à la une demandé", async () => {

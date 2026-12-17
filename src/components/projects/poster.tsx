@@ -23,18 +23,18 @@ const PLAIN_INK = {
 
 type PosterProps = {
   project: Project;
-  index: number;
+  /** Sans index, le catalogue utilise une affiche neutre. */
+  index?: number;
   /** Niveau du titre : `h3` sous le titre d'une section, `h2` directement sous le titre de la page. */
   heading?: "h2" | "h3";
-  /** Affiche sans couleur de statut (catalogue) : trop de couleurs à la fois dans une grande grille. */
-  plain?: boolean;
 };
 
 /** Aligne les badges et le contenu des affiches d'une même rangée. */
 export const POSTER_SLOT = "row-span-2 grid grid-rows-subgrid gap-y-6";
 
 // Une affiche de projet. Le titre court est en grand ; le titre complet de la fiche est dans `data-title`.
-export function Poster({ project, index, heading: Heading = "h3", plain = false }: PosterProps) {
+export function Poster({ project, index, heading: Heading = "h3" }: PosterProps) {
+  const plain = index === undefined;
   const ink = plain ? PLAIN_INK : INKS[index % INKS.length];
 
   return (

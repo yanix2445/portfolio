@@ -106,6 +106,7 @@ describe("action du formulaire de contact", () => {
     const result = await sendContact(null, form(VALID));
 
     expect(result).toEqual({ status: "success", message: CONTACT_MESSAGES.success });
+    expect(result.message).toBe("Message envoyé. Je vous répondrai sous 48 à 72 h.");
     expect(verifyTurnstile).toHaveBeenCalledWith("jeton");
     expect(sendContactMail).toHaveBeenCalledWith(VALID);
   });

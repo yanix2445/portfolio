@@ -12,7 +12,9 @@ test.describe("catalogue des projets", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Tous les projets" })).toBeVisible();
     await expect(posters).toHaveCount(PROJECT_COUNT);
     for (const poster of await posters.all()) {
-      await expect(poster.getByText("En cours", { exact: true })).toBeVisible();
+      const badge = poster.locator("[data-status]");
+      await expect(badge).toBeVisible();
+      await expect(badge).toHaveText(/^(À l'affiche|En cours|Prochainement)$/);
       await expect(poster).toHaveAttribute("href", /^\/projets\/[\w-]+$/);
     }
   });
