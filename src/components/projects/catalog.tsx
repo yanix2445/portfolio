@@ -65,7 +65,7 @@ function FilterGroup<Value extends string>({
 }) {
   if (options.length < 2) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-md:w-full">
       <span aria-hidden className="type-label text-muted-foreground">
         {name}
       </span>
@@ -74,7 +74,7 @@ function FilterGroup<Value extends string>({
         variant="outline"
         size="label"
         aria-label={label}
-        className="flex-wrap"
+        className="flex-wrap max-md:w-full max-md:gap-1 max-md:rounded-xl max-md:bg-secondary max-md:p-1"
         value={value}
         // Un filtre reste toujours actif : recliquer sur le filtre courant ne le retire pas.
         onValueChange={(next) => next && onChange(next as Value | typeof ALL)}
@@ -138,8 +138,8 @@ export function Catalog({ projects }: { projects: readonly Project[] }) {
 
   return (
     <>
-      <div className="mt-10 mb-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-border pt-[2.4vh] md:mt-[7vh] md:mb-[4vh]">
-        <div className="flex flex-wrap gap-x-6 gap-y-3">
+      <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-border pt-[2.4vh] md:mt-[7vh] md:mb-[4vh]">
+        <div className="flex flex-wrap gap-x-6 gap-y-3 max-md:w-full">
           <FilterGroup
             name="Cadre"
             label="Filtrer par cadre"
