@@ -31,6 +31,7 @@ export function SiteHeader() {
   return (
     <header
       data-scrolled={scrolled}
+      data-catalog={pathname === "/projets" || undefined}
       className="site-header fixed inset-x-0 top-0 z-50 h-header roomy:border-b roomy:border-transparent compact:text-meta transition-[background-color,border-color] duration-300 ease-poster roomy:font-mono roomy:text-nav roomy:uppercase roomy:data-[scrolled=true]:border-border roomy:data-[scrolled=true]:bg-background"
     >
       <div className="flex h-full items-center justify-between gap-3 px-gutter">

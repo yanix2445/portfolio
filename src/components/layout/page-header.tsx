@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 type PageHeaderProps = {
   /** Identifiant du titre, pour `aria-labelledby` sur la section de la page. */
   id: string;
-  title: string;
+  title: ReactNode;
   /**
    * Page qui doit tenir en un écran : titre borné par la hauteur et, sur grand écran,
    * introduction à côté du titre plutôt que dessous. Sur téléphone, l'introduction n'est
