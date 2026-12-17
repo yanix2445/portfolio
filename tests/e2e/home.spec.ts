@@ -15,7 +15,7 @@ const SECTION_IDS = [
 ];
 
 const PROJECT_COUNT = readdirSync("src/content/projets").filter((file) => file.endsWith(".mdx")).length;
-const STATUS_LABELS = /À l'affiche|En tournage|Prochainement/;
+const STATUS_LABELS = /À l'affiche|En cours|Prochainement/;
 
 function sectionIds(page: Page) {
   return page

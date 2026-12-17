@@ -24,17 +24,11 @@ export async function BillSection() {
             En tournage
           </h2>
         </div>
-        <div className="mt-5 md:mt-0 md:max-w-[30vw] md:pb-[1vw]">
-          <p className="text-body text-soft">
-            Trois projets choisis parmi tous les autres. Chaque fiche raconte l&apos;installation,
-            les pannes rencontrées et où j&apos;en suis.
-          </p>
-          <Button asChild variant="outline" size="label" className="mt-[2.4vh]">
-            <Link href="/projets" data-all-projects>
-              Tous les projets ({projects.length}) →
-            </Link>
-          </Button>
-        </div>
+        <Button asChild variant="outline" size="label" className="mt-5 md:mt-0">
+          <Link href="/projets" data-all-projects>
+            Tous les projets ({projects.length}) →
+          </Link>
+        </Button>
       </div>
       <ul className="grid gap-4 md:grid-cols-3 md:gap-[1.6vw]">
         {featured.map((project, index) => (

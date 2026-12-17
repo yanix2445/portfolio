@@ -27,7 +27,7 @@ export type ProjectFields = {
 
 export const STATUS_LABEL: Record<ProjectStatus, string> = {
   released: "À l'affiche",
-  "in-progress": "En tournage",
+  "in-progress": "En cours",
   upcoming: "Prochainement",
 };
 

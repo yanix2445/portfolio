@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/veille/[slug]">) 
 export default function VeilleArticlePage({ params }: PageProps<"/veille/[slug]">) {
   return (
     <Suspense fallback={<EntryPageFallback />}>
-      <EntryPage collection="veille" params={params} />
+      <EntryPage params={params} />
     </Suspense>
   );
 }

@@ -3,7 +3,6 @@ import { readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 const PROJECT_COUNT = readdirSync("src/content/projets").filter((file) => file.endsWith(".mdx")).length;
-const STATUS_LABELS = /À l'affiche|En tournage|Prochainement/;
 
 test.describe("catalogue des projets", () => {
   test("liste tous les projets, chacun avec son statut et un lien vers sa fiche", async ({ page }) => {
@@ -13,7 +12,7 @@ test.describe("catalogue des projets", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Tous les projets" })).toBeVisible();
     await expect(posters).toHaveCount(PROJECT_COUNT);
     for (const poster of await posters.all()) {
-      await expect(poster).toContainText(STATUS_LABELS);
+      await expect(poster.getByText("En cours", { exact: true })).toBeVisible();
       await expect(poster).toHaveAttribute("href", /^\/projets\/[\w-]+$/);
     }
   });
@@ -23,10 +22,12 @@ test.describe("catalogue des projets", () => {
     const filters = page.getByRole("radiogroup", { name: "Filtrer par domaine" }).getByRole("radio");
     const posters = page.locator("[data-poster]");
     const domain = filters.nth(1);
-    const label = (await domain.innerText()).trim();
-
     await expect(filters.first()).toBeChecked();
-    await domain.click();
+    await expect(async () => {
+      await domain.click();
+      await expect(page).toHaveURL(/[?&]domaine=[\w-]+/, { timeout: 500 });
+    }).toPass();
+    const selectedDomain = new URL(page.url()).searchParams.get("domaine") ?? "";
 
     await expect(domain).toBeChecked();
     await expect(filters.first()).not.toBeChecked();
@@ -35,7 +36,7 @@ test.describe("catalogue des projets", () => {
     // Dès qu'il y a plusieurs domaines, un filtre retire au moins un projet.
     if ((await filters.count()) > 2) expect(filtered).toBeLessThan(PROJECT_COUNT);
     for (const poster of await posters.all()) {
-      await expect(poster).toContainText(new RegExp(label, "i"));
+      await expect(poster).toHaveAttribute("data-domain", selectedDomain);
     }
     await expect(page.locator("[data-catalog-count]")).toContainText(String(filtered));
 

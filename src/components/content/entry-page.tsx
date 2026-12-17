@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 import { ActionCue, ENTRY_ACTION } from "@/components/content/action-cue";
 import { SequenceNav } from "@/components/content/sequence-nav";
 import { Prose } from "@/components/mdx/prose";
-import { StatusBadge } from "@/components/projects/status-badge";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,35 +15,17 @@ import {
   getEntries,
   getEntry,
   getOutline,
-  getProjects,
   getSlugs,
   type Collection,
   type EntryDocument,
 } from "@/lib/content";
-import { DOMAIN_LABEL, toProject } from "@/lib/projects";
 import { BASE_OPEN_GRAPH } from "@/lib/site";
 import { entryGraph } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
 import { fitTitle } from "@/lib/title-fit";
 import { frenchSpacing } from "@/lib/typography";
 
-const COPY: Record<
-  Collection,
-  { kicker: string; back: { href: string; label: string }; next: string; tags: string }
-> = {
-  projets: {
-    kicker: "Fiche projet",
-    back: { href: "/projets", label: "← Tous les projets" },
-    next: "Projet suivant",
-    tags: "Outils",
-  },
-  veille: {
-    kicker: "Veille technologique",
-    back: { href: "/veille", label: "← Toute la veille" },
-    next: "Article suivant",
-    tags: "Sujets",
-  },
-};
+const VEILLE_BACK = { href: "/veille", label: "← Toute la veille" };
 
 export async function entryStaticParams(collection: Collection) {
   const slugs = await getSlugs(collection);
@@ -71,12 +52,9 @@ export async function entryMetadata(collection: Collection, slug: string): Promi
   };
 }
 
-/** L'entrée qui suit dans l'ordre des listes (catalogue ou veille), en boucle. */
-async function nextEntry(collection: Collection, slug: string) {
-  const entries =
-    collection === "projets"
-      ? (await getProjects()).map(({ slug, title, summary }) => ({ slug, title, summary }))
-      : (await getEntries(collection)).map(({ slug, metadata }) => ({ slug, ...metadata }));
+/** L'article qui suit dans le journal de veille, en boucle. */
+async function nextEntry(slug: string) {
+  const entries = await getEntries("veille");
   if (entries.length < 2) return null;
   const index = entries.findIndex((entry) => entry.slug === slug);
   return entries[(index + 1) % entries.length];
@@ -160,37 +138,33 @@ export function EntryPageFallback() {
   return <div aria-busy="true" className="min-h-svh" />;
 }
 
-// Fiche d'un projet ou article de veille, montée comme un générique : titre d'affiche,
+// Article de veille monté comme un générique : titre d'affiche,
 // bandeau des faits, puis le sommaire en séquences à gauche et le texte à droite.
 export async function EntryPage({
-  collection,
   params,
 }: {
-  collection: Collection;
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const entry = await getEntry(collection, slug);
+  const entry = await getEntry("veille", slug);
   if (!entry) notFound();
 
   const { metadata, Content } = entry;
   const [outline, next] = await Promise.all([
-    getOutline(collection, slug),
-    nextEntry(collection, slug),
+    getOutline("veille", slug),
+    nextEntry(slug),
   ]);
-  const project = collection === "projets" ? toProject(entry) : null;
-  const copy = COPY[collection];
   const documents = metadata.documents ?? [];
 
   return (
     <article aria-labelledby="entry-title" className="px-gutter pt-8 pb-20 md:pt-[6vh] md:pb-[12vh]">
-      <JsonLd data={entryGraph(collection, slug, metadata)} />
+      <JsonLd data={entryGraph("veille", slug, metadata)} />
       <header className="@container">
         <div className="flex items-center justify-between gap-4">
           <Button asChild variant="outline" size="label">
-            <Link href={copy.back.href}>{copy.back.label}</Link>
+            <Link href={VEILLE_BACK.href}>{VEILLE_BACK.label}</Link>
           </Button>
-          <p className="type-label text-muted-foreground max-sm:hidden">{copy.kicker}</p>
+          <p className="type-label text-muted-foreground max-sm:hidden">Veille technologique</p>
         </div>
         <h1
           id="entry-title"
@@ -205,17 +179,8 @@ export async function EntryPage({
               {formatDate(metadata.date)}
             </time>
           </Credit>
-          {project ? (
-            <>
-              <Credit label="Statut">
-                <StatusBadge status={project.status} />
-              </Credit>
-              <Credit label="Domaine">{DOMAIN_LABEL[project.domain]}</Credit>
-            </>
-          ) : (
-            <Credit label="Lecture">{outline.minutes} min</Credit>
-          )}
-          <Credit label={copy.tags} wide>
+          <Credit label="Lecture">{outline.minutes} min</Credit>
+          <Credit label="Sujets" wide>
             <ul className="flex flex-wrap gap-2">
               {metadata.tags.map((tag) => (
                 <li key={tag}>
@@ -267,27 +232,27 @@ export async function EntryPage({
         className={cn(BODY_GRID, "mt-20 gap-8 border-t border-border pt-10 md:mt-[14vh] md:pt-[6vh]")}
       >
         <div className="flex flex-col items-start gap-6">
-          <p className="type-label text-muted-foreground">{next ? copy.next : "Fin"}</p>
+          <p className="type-label text-muted-foreground">{next ? "Article suivant" : "Fin"}</p>
           <Button asChild variant="outline" size="label">
-            <Link href={copy.back.href}>{copy.back.label}</Link>
+            <Link href={VEILLE_BACK.href}>{VEILLE_BACK.label}</Link>
           </Button>
         </div>
         {next ? (
           <Link
-            href={`/${collection}/${next.slug}`}
-            data-title={frenchSpacing(next.title)}
+            href={`/veille/${next.slug}`}
+            data-title={frenchSpacing(next.metadata.title)}
             className="group/card block @container text-body lg:col-span-2 lg:col-start-2"
           >
             <span
               className="line-clamp-2 type-poster pt-[0.1em] pb-[0.06em] text-display-sm text-balance transition-colors duration-200 group-hover/card:text-primary"
-              style={fitTitle(frenchSpacing(next.title), "display-sm")}
+              style={fitTitle(frenchSpacing(next.metadata.title), "display-sm")}
             >
-              {frenchSpacing(next.title)}
+              {frenchSpacing(next.metadata.title)}
             </span>
             <span className="mt-[2.4vh] block max-w-[56ch] text-body text-soft">
-              {frenchSpacing(next.summary)}
+              {frenchSpacing(next.metadata.summary)}
             </span>
-            <ActionCue className="mt-[3vh] flex w-fit">{ENTRY_ACTION[collection]}</ActionCue>
+            <ActionCue className="mt-[3vh] flex w-fit">{ENTRY_ACTION.veille}</ActionCue>
           </Link>
         ) : null}
       </nav>

@@ -97,7 +97,7 @@ export function Catalog({ projects }: { projects: readonly Project[] }) {
   const grid = useRef<HTMLDivElement>(null);
   const contexts = presentContexts(projects);
   const domains = presentDomains(projects);
-  const statuses = presentStatuses(projects);
+  const statuses = presentStatuses(projects).filter((status) => status !== "in-progress");
   const visible = projects.filter(
     (project) =>
       (filters.context === ALL || project.context === filters.context) &&
@@ -157,14 +157,16 @@ export function Catalog({ projects }: { projects: readonly Project[] }) {
         </div>
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 type-label text-muted-foreground">
           {/* Les statuts empruntent au cinéma : leur sens, en clair, une fois pour toutes. */}
-          <dl className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Statuts">
-            {statuses.map((status) => (
-              <div key={status} className="flex gap-[0.6em]">
-                <dt className="text-foreground">{STATUS_LABEL[status]}</dt>
-                <dd>{STATUS_MEANING[status]}</dd>
-              </div>
-            ))}
-          </dl>
+          {statuses.length > 0 ? (
+            <dl className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Statuts">
+              {statuses.map((status) => (
+                <div key={status} className="flex gap-[0.6em]">
+                  <dt className="text-foreground">{STATUS_LABEL[status]}</dt>
+                  <dd>{STATUS_MEANING[status]}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
           <p aria-live="polite" data-catalog-count>
             {visible.length === 0
               ? "Aucun projet"
