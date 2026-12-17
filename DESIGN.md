@@ -47,7 +47,7 @@ rounded:
   2xl: "1.125rem"
 spacing:
   gutter: "3.4vw"
-  gutter-phone: "1rem"
+  gutter-phone: "clamp(1rem, 5.2vw, 2rem)"
   poster: "clamp(1.25rem, 2.2vw, 2.5rem)"
   control-xl: "clamp(3.5rem, 5.25vw, 5.25rem)"
 components:
@@ -127,7 +127,7 @@ Fonts are local variable files (`src/app/fonts/`).
 - **Hanken Grotesk**: all running text and interface titles.
 - **Geist Mono**, uppercase, wide tracking: captions and labels, through `type-label`.
 
-Every size is a named token (`--text-*`). Each role carries its own size, line height, tracking and weight, and resolves to a phone value or a wide-screen value, so components never write a breakpoint for type. A fluid size never drops below its phone value: a tablet reads at least as large as a phone.
+Every size is a named token (`--text-*`). Each role sets size, line height, tracking and weight. On phones the name scales with the available width so both words fit on one line. Navigation uses Hanken Grotesk at body size for short, readable labels.
 
 | Role | Class | Used for |
 | ---- | ----- | -------- |
@@ -151,9 +151,11 @@ New text sizes and spacing tokens are added to `globals.css` and to `TEXT_SIZES`
 
 ## Layout
 
-- **Gutter**: `px-gutter`, 3.4vw on wide screens and 1rem on phones.
+- **Gutter**: `px-gutter`, 3.4vw on wide screens and 5.2vw on phones, bounded between 1rem and 2rem on phones.
 - **Rhythm**: sections are separated by a top rule (`border-t border-border`) and screen-relative padding. Scene-specific measures (a title pinned 16vh from the top) stay as viewport units in the classes; they are composition, not tokens.
-- **Breakpoints**: `md:` (48 rem) is the one that reshapes pages; below it everything stacks in a column. `lg:` only adds a third column to the catalog grid, `xl:` a third column to project and tech-watch pages, and `max-sm:` hides the header call button.
+- **Breakpoints** — Most layouts change at `md:` (48rem). The header, hero and mobile home sections use `compact:` below 48rem wide, and on screens under 64rem wide and 35rem tall. They use `roomy:` elsewhere.
+- **Mobile opening** — Keep the name, role, start date, location, schedule and three actions visible on the first screen. In portrait the name sits over the lower edge of the photo. On short screens from 34rem wide, the portrait sits to the right. The header uses the YH monogram and three direct links. Only the scrolled mobile header uses blur, with a solid background for increased contrast or reduced transparency.
+- **Mobile reading order** — Skip the synopsis and show a timeline, newest first. Each experience opens independently. Keep the three project posters together. Introduce the skills with one concrete example from work, then show all eight families in two columns. Stack them when enlarged text needs more room. Use semibold cream for a few key skills in the main lists. Keep the supporting details in regular contrast.
 - **Pinned scenes**: the hero and the acts are pinned and scrubbed on screens at least 48 rem wide and 35 rem tall. Elsewhere, and with reduced motion, nothing is pinned.
 - **Reading pages** (project and tech-watch pages, legal notice): a poster title, then a two-column grid matching the « Fiche technique » (`0.78fr 1.22fr`), text on the right at 68ch through `Prose`. Project and tech-watch pages read like credits: a row of facts under the title (a two-column grid on phones), then three columns: a sticky « Séquences » table of contents on the left whose numbers match the `h2` (`prose-sequences`), the synopsis and the text centered, the entry's documents on the right when it has any (below the text under `xl:`, 80 rem; the text runs up to 75ch there), and the next entry at the end. No table of contents on phones.
 - **Portrait**: the head is never cropped. `--portrait-y` lowers the vertical framing as the screen gets wider.
@@ -179,12 +181,12 @@ All interactive primitives are shadcn/ui components in `src/components/ui/`, the
 - **Navigation**: the current page's link is ember and carries `aria-current="page"`.
 - **Field, Input, Textarea**: the contact form. Errors sit under the field and are linked to it.
 - **Sonner**: form feedback.
-- **Poster** (`components/projects/poster.tsx`): a project as a film poster, on the home page in three inks assigned in order: ember, cream, dark with an ember title. The catalog uses a plain dark ink for every poster (too many colors at once in a large grid): the title turns ember on hover only. A project with a `cover` shows it as a 16:9 still under the top line; the poster then drops its 3:4 ratio so the still is never squeezed. On the project page the same still opens the text column, uncropped at 16:9, and is the Open Graph image.
-- **Laurel** (`components/home/laurel.tsx`): one wreath per certification; the text scales with the wreath.
+- **Poster** (`components/projects/poster.tsx`) — The home page uses ember, cream and dark posters in that order. The catalog uses dark posters with titles that turn ember on hover or keyboard focus. Each poster shows the project status, short title and summary. Below 48rem, the domain appears next to the status and an arrow sits beside the title.
+- **Laurel** (`components/home/laurel.tsx`): one wreath per certification on wide screens. On phones group the titles and badges by issuer. Use one wreath for an issuer without badges.
 
 Keyboard focus is a 2 px ember outline everywhere; form fields use the shadcn ring in the same color.
 
-Motion is GSAP only, in `src/components/animations/`, wrapping server-rendered sections and targeting `data-*` attributes. Start states are set by GSAP at hydration, never in CSS.
+On the home page, GSAP controls entrances and pinned scenes through `data-*` attributes on server-rendered sections. These effects require `WIDE` and start at hydration. The mobile timeline uses native disclosure controls with a CSS transition on the chevron when motion is enabled.
 
 ## Do's and Don'ts
 
@@ -194,12 +196,12 @@ Motion is GSAP only, in `src/components/animations/`, wrapping server-rendered s
 - Reach for a shadcn primitive before writing markup for a control.
 - Keep accented capitals clear of the line above (« ÉQUIPE »).
 - Never cut a word in a title: `fitTitle` shrinks the title until its longest word fits.
-- Check new layouts at 1440 × 900, 1366 × 650, 768 × 1024 and 375 × 812.
+- Check new layouts at 1440 × 900, 1366 × 650, 768 × 1024 375 × 812, 320 × 568 and 844 × 390.
 
 **Don't**
 
 - Don't write a color, a radius or a font size in a component.
 - Don't use pill-shaped buttons or badges.
-- Don't add a second accent color, shadows, glass or gradient text.
+- Don't add a second accent color, shadows, glass panels or gradient text.
 - Don't hide content in CSS for an animation to reveal.
 - Don't redraw a brand logo for a certification: show the official badge file or plain text.

@@ -28,18 +28,27 @@ export const CERTIFICATIONS: readonly Certification[] = [
 // Accueil « Générique »
 // ---------------------------------------------------------------------------
 
+const role = "Technicien systèmes & réseaux";
+const city = "Paris";
+const start = "septembre\u00a02027";
+const rhythm = "3 j entreprise · 2 j école";
+
 /** Premier écran. Année de BTS, date et lieu confirmés par Yanis le 2026-11-13. */
 export const OPENING = {
+  role,
+  city,
+  start,
+  rhythm,
   /** Ce que cherche Yanis, lisible avant le défilement : le rôle, la durée, le lieu, la date. */
   statement:
     // Espaces insécables : « je », « à » et l'année ne restent pas seuls en fin de ligne.
-    "Technicien systèmes & réseaux, je\u00a0cherche une alternance de deux ans à\u00a0Paris, à\u00a0partir de septembre\u00a02027.",
+    `${role}, je\u00a0cherche une alternance de deux ans à\u00a0${city}, à\u00a0partir de ${start}.`,
   synopsis:
     "Active Directory, Microsoft 365 et Intune en production. Windows Server et Proxmox dans mes labs. Python et n8n pour automatiser le reste.",
   synopsisAccent: "Prêt à rejoindre votre équipe.",
   slate: [
     { label: "Formation", value: "BTS SIO SISR · AURLOM" },
-    { label: "Rythme", value: "3 j entreprise · 2 j école" },
+    { label: "Rythme", value: rhythm },
     { label: "Expérience", value: "Helpdesk N1/N2 · Secours Catholique" },
   ],
 } as const;
@@ -109,40 +118,81 @@ export const ACTS: readonly Act[] = [
   },
 ];
 
-type SheetRow = {
-  label: string;
-  items: string;
-  /** Précision secondaire, affichée en retrait. */
-  aside?: string;
+export const PRIOR_STUDIES = {
+  bts: "1re année de BTS SIO, Fénelon Sup (2025-2026)",
+  bac: "Bac Pro SN ARED, Lycée Newton (2022)",
+} as const;
+
+export const FIELD_WORK = {
+  context: "En production · Secours Catholique",
+  text: "J’ai utilisé Autopilot pour déployer des postes Windows et Intune pour les gérer.",
 };
 
+export type SheetRow = {
+  label: string;
+  items: string;
+  /** Exemples de pratique ajoutés à la grille sur téléphone. */
+  mobileDetails?: string;
+  /** Liste principale si la grille regroupe les compétences différemment. */
+  mobileItems?: string;
+  /** Précision secondaire, affichée en retrait. */
+  aside?: string;
+  desktopAside?: string;
+};
+
+const packetTracer = "Cisco Packet Tracer";
+const microsoftTools = "GPO, Entra ID, Intune, Defender, Autopilot, Microsoft 365";
+
 /** Fiche technique : compétences du CV, par familles. */
-export const SHEET: readonly SheetRow[] = [
+export const SHEET = [
   {
     label: "Systèmes",
     items: "Windows Server 2019 · 2022 · 2025, Linux Debian, Ubuntu Server, Windows, macOS",
+    mobileDetails: "SSH, analyse de logs, serveurs de fichiers, sauvegardes, maintenance PC",
   },
   {
     label: "Microsoft",
-    items: "AD DS, GPO, Entra ID, Intune, Defender, Autopilot, Microsoft 365",
+    items: `AD DS, ${microsoftTools}`,
+    mobileItems: `Active Directory (AD\u00a0DS), ${microsoftTools}`,
+    mobileDetails: "comptes, groupes, OU, droits NTFS, jonction au domaine",
     aside: "modèle AGDLP",
   },
-  { label: "Réseaux", items: "TCP/IP, VLAN, routage, NAT, HSRP, VPN, DNS, DHCP, DFS-N, DFS-R" },
-  { label: "Sécurité", items: "OPNsense, pfSense", aside: "gestion des accès" },
-  { label: "Virtualisation", items: "Proxmox, VMware, Docker" },
+  {
+    label: "Réseaux",
+    items: "TCP/IP, VLAN, routage, NAT, HSRP, VPN, DNS, DHCP, DFS-N, DFS-R",
+    mobileDetails: `LAN, modèle OSI, routeurs, modems, schémas réseau, ${packetTracer}`,
+  },
+  {
+    label: "Sécurité",
+    items: "OPNsense, pfSense",
+    mobileDetails: "WireGuard, segmentation VLAN, Traefik, protection des postes et des secrets",
+    aside: "gestion des accès",
+  },
+  {
+    label: "Virtualisation",
+    items: "Proxmox, VMware, Docker",
+    mobileDetails: "VM Windows, snapshots, Docker Compose, pare-feu virtuels, hébergement de services",
+  },
   {
     label: "Support",
     items: "N1/N2, ticketing Zendesk, diagnostic matériel et réseau, équipements FTTH",
-    aside: "Cisco Packet Tracer",
+    desktopAside: packetTracer,
+    mobileItems:
+      "N1/N2 sur Zendesk, diagnostic matériel et réseau, FTTH, qualification des tickets, SLA, dépannage logiciel, gestion du parc, escalade N3",
   },
-  { label: "Code", items: "Python, JavaScript, SQL, n8n, Git" },
+  {
+    label: "Code",
+    items: "Python, JavaScript, SQL, n8n, Git",
+    mobileItems: "Python, PowerShell, Bash, JavaScript, TypeScript, Next.js, Swift, SwiftUI, SQL, YAML, n8n, Git, GitHub",
+  },
   {
     label: "Méthodes",
     items: "Rédaction de procédures, formation des utilisateurs, méthode agile",
+    mobileDetails: "analyse des besoins, tests fonctionnels, modélisation des données, revue de code, veille technique",
   },
   {
     label: "Formation",
-    items: "BTS SIO SISR, AURLOM (dès septembre 2027) · 1re année de BTS SIO, Fénelon Sup (2025-2026) · Piscine, École 42 (2024)",
-    aside: "Bac Pro SN ARED, Lycée Newton (2022)",
+    items: `BTS SIO SISR, AURLOM (dès septembre 2027) · ${PRIOR_STUDIES.bts} · Piscine, École 42 (2024)`,
+    aside: PRIOR_STUDIES.bac,
   },
-];
+] as const satisfies readonly SheetRow[];

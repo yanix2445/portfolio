@@ -1,3 +1,4 @@
+import { ArrowUpRight, CalendarDays, FileText, Mail } from "lucide-react";
 import type { Metadata } from "next";
 
 import { BookCallLink } from "@/components/contact/book-call-link";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 // Les autres moyens de joindre Yanis, sur une ligne discrète sous le formulaire. Le CV est
 // dans l'en-tête ; LinkedIn et GitHub sont aussi dans le pied de page.
 const CHANNEL_LINK =
-  "text-foreground underline decoration-border underline-offset-4 transition-colors duration-200 hover:decoration-primary";
+  "text-foreground max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:gap-1.5 max-md:active:text-primary md:underline decoration-border underline-offset-4 transition-colors duration-200 hover:decoration-primary";
 const CHANNELS = [
   { label: CONTACT.email, href: `mailto:${CONTACT.email}` },
   { label: "LinkedIn", href: CONTACT.linkedin, rel: "noopener noreferrer me" },
@@ -25,9 +26,9 @@ const CHANNELS = [
 // Sur téléphone, à côté du formulaire : les trois accès directs. LinkedIn, GitHub et
 // l'e-mail sont aussi dans le pied de page.
 const SHORTCUTS = [
-  { label: "Réserver un appel", href: BOOKING.url, booking: true },
-  { label: "E-mail", href: `mailto:${CONTACT.email}` },
-  { label: "CV", href: CV_PATH, external: true },
+  { label: "Réserver un appel", href: BOOKING.url, booking: true, icon: CalendarDays },
+  { label: "E-mail", icon: Mail, href: `mailto:${CONTACT.email}` },
+  { label: "CV", icon: FileText, href: CV_PATH, external: true },
 ] as const;
 
 // Le formulaire n'est proposé que si Turnstile et Resend sont configurés : sinon
@@ -45,7 +46,7 @@ export default function ContactPage() {
         "flex flex-col gap-8 px-gutter",
         // Le contenu est centré dans la hauteur libre : pas de grand vide sous le formulaire.
         siteKey
-          ? "flex-1 justify-center gap-5 py-5 md:gap-[4svh] md:py-[3svh]"
+          ? "flex-1 justify-center gap-2 py-2 md:gap-[4svh] md:py-[3svh]"
           : "pt-12 pb-20 md:pt-[12vh] md:pb-[14vh]",
       )}
     >
@@ -62,7 +63,7 @@ export default function ContactPage() {
         </p>
       </header>
 
-      <div className={cn("flex flex-col", siteKey ? "gap-4 md:gap-[4svh]" : "gap-10 md:mt-[3vh]")}>
+      <div className={cn("flex flex-col", siteKey ? "gap-1 md:gap-[4svh]" : "gap-10 md:mt-[3vh]")}>
         {siteKey ? (
           <div>
             <ContactForm siteKey={siteKey} />
@@ -77,21 +78,21 @@ export default function ContactPage() {
 
         {siteKey ? (
           // Sur téléphone, les autres chemins en une ligne de liens, sous l'envoi.
-          <p className="flex flex-wrap items-baseline gap-x-[0.8em] gap-y-1 text-body-sm text-soft md:hidden" data-contact-shortcuts>
-            <span>Ou :</span>
+          <p className="flex flex-wrap items-center justify-between gap-x-2 text-meta md:hidden" data-contact-shortcuts>
             {SHORTCUTS.map((shortcut) => (
-              <span
-                key={shortcut.label}
-                className="whitespace-nowrap not-last:after:ml-[0.8em] not-last:after:text-muted-foreground not-last:after:content-['·']"
-              >
+              <span key={shortcut.label}>
                 {"booking" in shortcut ? (
-                  <BookCallLink className={CHANNEL_LINK}>{shortcut.label}</BookCallLink>
+                  <BookCallLink className={CHANNEL_LINK}>
+                    <shortcut.icon aria-hidden className="size-4" />
+                    {shortcut.label}
+                  </BookCallLink>
                 ) : (
                   <a
                     href={shortcut.href}
                     className={CHANNEL_LINK}
                     {...("external" in shortcut ? { target: "_blank", rel: "noopener" } : {})}
                   >
+                    <shortcut.icon aria-hidden className="size-4" />
                     {shortcut.label}
                   </a>
                 )}
@@ -104,19 +105,22 @@ export default function ContactPage() {
             Le point termine la ligne quand elle passe à la ligne, jamais il ne la commence. */}
         <p
           className={cn(
-            "flex flex-wrap items-baseline gap-x-[0.8em] gap-y-1 border-t border-border pt-4 text-body-sm text-soft md:pt-[2svh]",
-            siteKey && "max-md:hidden",
+            "border-t border-border text-body-sm text-soft max-md:divide-y max-md:[&_a]:w-full max-md:[&_a]:justify-between max-md:[&_a]:py-4 md:flex md:flex-wrap md:items-baseline md:gap-x-[0.8em] md:gap-y-1 md:pt-[2svh]",
+            siteKey ? "max-md:hidden" : "max-md:grid",
           )}
           data-contact-channels
         >
-          <span>Ou bien :</span>
-          <span className="whitespace-nowrap after:ml-[0.8em] after:text-muted-foreground after:content-['·']">
-            <BookCallLink className={CHANNEL_LINK}>Réserver un appel de 15 min</BookCallLink>
+          <span className="max-md:hidden">Ou bien :</span>
+          <span className="whitespace-nowrap max-md:after:hidden after:ml-[0.8em] after:text-muted-foreground after:content-['·']">
+            <BookCallLink className={CHANNEL_LINK}>
+              Réserver un appel de 15 min
+              <CalendarDays aria-hidden className="size-5 text-primary md:hidden" />
+            </BookCallLink>
           </span>
           {CHANNELS.map((channel) => (
             <span
               key={channel.href}
-              className="whitespace-nowrap not-last:after:ml-[0.8em] not-last:after:text-muted-foreground not-last:after:content-['·']"
+              className="whitespace-nowrap max-md:after:hidden not-last:after:ml-[0.8em] not-last:after:text-muted-foreground not-last:after:content-['·']"
             >
               <a
                 href={channel.href}
@@ -124,6 +128,7 @@ export default function ContactPage() {
                 {...("rel" in channel ? { target: "_blank", rel: channel.rel } : {})}
               >
                 {channel.label}
+                <ArrowUpRight aria-hidden className="size-5 text-primary md:hidden" />
               </a>
             </span>
           ))}

@@ -1,3 +1,4 @@
+import { ArrowUpRight, CalendarDays, FileText, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -24,12 +25,12 @@ export function HeroSection() {
     <>
       <section
         aria-labelledby="hero-title"
-        className="relative -mt-header px-gutter pb-10 md:h-svh md:min-h-136 md:overflow-hidden md:px-0 md:pb-0 md:[--hero-band:calc(2.6vw+1.1vw+3rem+2.4vh+var(--spacing-control-xl))] lg:[--hero-band:calc(2.6vw+1.1vw+var(--spacing-control-xl))]"
+        className="relative -mt-header px-gutter pb-5 compact:pt-8 roomy:h-svh roomy:min-h-136 roomy:overflow-hidden roomy:px-0 roomy:pb-0 md:[--hero-band:calc(2.6vw+1.1vw+3rem+2.4vh+var(--spacing-control-xl))] lg:[--hero-band:calc(2.6vw+1.1vw+var(--spacing-control-xl))]"
         data-hero
       >
         {/* Le cadre coupe le zoom d'entrée de la photo : il ne doit pas élargir la page. */}
         <div
-          className="relative -mx-gutter h-[56svh] min-h-88 overflow-hidden md:absolute md:inset-0 md:mx-0 md:h-auto md:min-h-0"
+          className="relative -mx-gutter h-[clamp(min(88vw,32rem),calc(100svh-17rem),min(134vw,42rem))] overflow-hidden roomy:absolute roomy:inset-0 roomy:mx-0 roomy:h-auto"
           data-hero-plate
         >
           <Image
@@ -38,27 +39,36 @@ export function HeroSection() {
             width={PORTRAIT.width}
             height={PORTRAIT.height}
             preload
-            sizes="(min-width: 768px) 66vw, 100vw"
-            className="absolute top-0 right-0 h-full w-full max-w-none origin-[60%_30%] object-cover object-[50%_var(--portrait-y)] md:w-[66%]"
+            sizes="(34rem <= width < 64rem) and (height < 35rem) 49vw, (min-width: 48rem) 66vw, 100vw"
+            className="absolute top-0 right-0 h-full w-full max-w-none origin-[60%_30%] object-cover object-[50%_var(--portrait-y)] roomy:w-[66%]"
             data-hero-photo
           />
           {/* Voiles : le bas se fond dans la page, et sur grand écran la gauche porte le nom. */}
           <div className="absolute inset-0" data-hero-shade>
-            <div className="absolute inset-0 bg-linear-to-t/srgb from-background from-3% to-transparent to-42% md:from-2% md:to-34%" />
-            <div className="absolute inset-0 bg-linear-to-r/srgb from-background from-33% via-background/60 via-50% to-transparent to-72% max-md:hidden" />
+            <div className="absolute inset-0 bg-linear-to-t/srgb from-background from-2% to-transparent to-50% roomy:to-34%" />
+            <div className="absolute inset-0 bg-linear-to-b/srgb from-background to-transparent to-20% roomy:hidden" />
+            <div className="absolute inset-0 bg-linear-to-r/srgb from-background from-33% via-background/60 via-50% to-transparent to-72% compact:hidden" />
           </div>
         </div>
 
         <div
-          className="relative -mt-[24vw] origin-bottom-left md:absolute md:bottom-[calc(var(--hero-band)+2.4vh)] md:left-[3.1vw] md:mt-0"
+          className="relative -mt-[min(27vw,8rem)] origin-bottom-left compact:@container roomy:absolute roomy:bottom-[calc(var(--hero-band)+2.4vh)] roomy:left-[3.1vw] roomy:mt-0"
           data-hero-title
         >
-          <h1 id="hero-title" aria-label={OWNER.fullName} className="type-poster text-display-name">
+          <p className="type-label mb-4 flex items-center gap-3 font-medium roomy:hidden">
+            <span aria-hidden className="ml-1 size-2 rounded-full bg-primary ring-4 ring-primary/20" />
+            Alternance · {OPENING.start}
+          </p>
+          <h1
+            id="hero-title"
+            aria-label={OWNER.fullName}
+            className="type-poster text-display-name compact:flex compact:gap-[0.17em]"
+          >
             {[OWNER.firstName, OWNER.lastName].map((word, index) => (
               <span
                 key={word}
                 aria-hidden
-                className={cn("block overflow-hidden pt-[0.04em] pb-[0.035em]", index === 0 && "type-outline")}
+                className={cn("block overflow-hidden pt-[0.04em] pb-[0.035em]", index === 0 && "roomy:type-outline")}
               >
                 <span className="block" data-hero-line data-hero-fill={index === 0 ? "" : undefined}>
                   {word}
@@ -68,10 +78,20 @@ export function HeroSection() {
           </h1>
         </div>
 
-        {/* Ce que cherche Yanis, en une phrase : lisible dès le premier écran, au-dessus du nom
-            sur grand écran, juste dessous sur téléphone. La pastille dit qu'il est disponible. */}
+        <div className="relative mt-3 max-lg:landscape:mt-1.5 roomy:hidden">
+          <p className="text-subtitle font-semibold">{OPENING.role}</p>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-soft">
+            <span className="inline-flex items-center gap-1">
+              <MapPin aria-hidden className="size-4" />
+              {OPENING.city}
+            </span>
+            <span>· 2 ans</span>
+            <span className="border-l border-border pl-2">{OPENING.rhythm}</span>
+          </p>
+        </div>
+
         <p
-          className="mt-5 flex max-w-[34ch] items-baseline gap-[0.7em] text-lead text-pretty md:absolute md:top-[14vh] md:left-gutter md:mt-0 md:max-w-[min(40vw,34ch)]"
+          className="absolute top-[14vh] left-gutter hidden max-w-[min(40vw,34ch)] items-baseline gap-[0.7em] text-lead text-pretty roomy:flex"
           data-hero-kicker
         >
           <i
@@ -91,7 +111,7 @@ export function HeroSection() {
 
         <div
           aria-hidden
-          className="type-label absolute top-1/2 right-gutter flex items-center gap-[1.2em] text-muted-foreground [writing-mode:vertical-rl] after:h-[7vh] after:w-px after:bg-linear-to-b/srgb after:from-foreground after:to-transparent max-md:hidden motion-safe:after:animate-cue"
+          className="type-label absolute top-1/2 right-gutter flex items-center gap-[1.2em] text-muted-foreground [writing-mode:vertical-rl] after:h-[7vh] after:w-px after:bg-linear-to-b/srgb after:from-foreground after:to-transparent compact:hidden motion-safe:after:animate-cue"
           data-hero-cue
         >
           Défiler
@@ -100,46 +120,56 @@ export function HeroSection() {
         {/* Bandeau du bas : les faits utiles au recruteur, puis les appels à l'action. Sa hauteur
             (`--hero-band`) place le nom juste au-dessus ; sur téléphone, les appels passent en premier. */}
         <div
-          className="mt-7 flex flex-col gap-7 md:absolute md:inset-x-gutter md:bottom-[2.6vw] md:mt-0 md:gap-[2.4vh] lg:flex-row lg:gap-0"
+          className="mt-5 flex flex-col gap-4 roomy:absolute roomy:inset-x-gutter roomy:bottom-[2.6vw] roomy:mt-0 roomy:max-lg:gap-[2.4vh] lg:flex-row lg:gap-0"
           data-hero-band
         >
-          <dl className="type-label grid grid-cols-2 border-t border-border md:grid-cols-3 lg:flex-1">
+          <dl className="type-label grid border-t border-border roomy:grid-cols-3 lg:flex-1">
             {OPENING.slate.map(({ label, value }) => (
               <div
                 key={label}
-                className="py-3.5 pr-3 max-md:even:border-l max-md:even:pl-3.5 max-md:nth-[n+3]:col-span-2 max-md:nth-[n+3]:border-t md:pt-[1.1vw] md:pr-[1.4vw] md:pb-0 md:not-first:border-l md:not-first:pl-[1.4vw]"
+                className={cn(
+                  "max-[23rem]:flex-col compact:mt-3 compact:flex compact:flex-wrap compact:items-baseline compact:justify-between compact:gap-x-2 roomy:pt-[1.1vw] roomy:pr-[1.4vw] roomy:not-first:border-l roomy:not-first:pl-[1.4vw]",
+                  // Sur téléphone, le rythme figure déjà juste sous le métier.
+                  value === OPENING.rhythm && "compact:hidden",
+                )}
                 data-hero-slate
               >
                 <dt className="text-muted-foreground">{label}</dt>
-                <dd className="mt-[0.5em] font-sans text-meta tracking-normal normal-case">{value}</dd>
+                <dd className="font-sans text-meta tracking-normal normal-case roomy:mt-[0.5em]">{value}</dd>
               </div>
             ))}
           </dl>
           <div
-            className="flex flex-wrap gap-2.5 max-md:order-first md:gap-[0.8vw] lg:border-t lg:border-l lg:border-border lg:pt-[1.1vw] lg:pl-[1.4vw]"
+            className="flex flex-wrap gap-2 compact:order-first roomy:gap-[0.8vw] lg:border-t lg:border-l lg:border-border lg:pt-[1.1vw] lg:pl-[1.4vw]"
             data-hero-slate
           >
             {/* Le formulaire s'ouvre avec le motif « Alternance » déjà choisi. */}
-            <Button asChild size="xl" className="max-md:basis-full">
-              <Link href="/contact?motif=alternance">Proposer une alternance</Link>
+            <Button asChild size="xl" className="compact:flex-1 compact:gap-2 compact:px-2">
+              <Link href="/contact?motif=alternance">
+                Proposer une alternance
+                <ArrowUpRight aria-hidden className="size-5 max-[22rem]:hidden max-[40rem]:landscape:hidden roomy:hidden" />
+              </Link>
             </Button>
-            {/* Sur grand écran, « Réserver un appel » est déjà dans l'en-tête. */}
-            <Button asChild variant="outline" size="xl" className="flex-1 md:hidden">
-              <BookCallLink />
-            </Button>
-            <Button asChild variant="outline" size="xl">
+            <Button asChild variant="outline" size="xl" className="compact:gap-2 compact:px-4 max-[22rem]:px-3">
               <a href={CV_PATH} target="_blank" rel="noopener">
+                <FileText aria-hidden className="roomy:hidden" />
                 CV
               </a>
+            </Button>
+            <Button asChild variant="ghost" size="xl" className="w-full gap-2 text-soft roomy:hidden">
+              <BookCallLink>
+                <CalendarDays aria-hidden />
+                Réserver un appel · 15 min
+              </BookCallLink>
             </Button>
           </div>
         </div>
       </section>
 
-      {/* L'enveloppe ne porte aucun style : l'animation peut la replier (`sr-only`) sans conflit. */}
-      <div data-hero-synopsis-flow>
-        <div className="border-t border-border px-gutter py-16 md:py-[12vh]">
-          <Synopsis className="text-synopsis md:max-w-[60vw]" />
+      {/* Sur téléphone, le parcours suit directement les informations du premier écran. */}
+      <div className="compact:hidden" data-hero-synopsis-flow>
+        <div className="border-t border-border px-gutter py-9 roomy:py-[12vh]">
+          <Synopsis className="text-synopsis roomy:max-w-[60vw]" />
         </div>
       </div>
     </>

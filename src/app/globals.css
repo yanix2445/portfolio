@@ -55,12 +55,12 @@
   --spacing-gutter: var(--gutter);
   --spacing-header: var(--header-h);
   --spacing-poster: clamp(1.25rem, 2.2vw, 2.5rem);
-  --spacing-control-xl: clamp(3.5rem, 5.25vw, 5.25rem);
+  --spacing-control-xl: var(--control-xl);
 
   /* Échelle de texte. Chaque rôle porte sa taille, son interligne, son approche et sa graisse. */
-  --text-label: clamp(0.625rem, 0.8vw, 0.8125rem);
-  --text-label--letter-spacing: 0.16em;
-  /* Navigation : la légende mono, un cran plus lisible sur téléphone (11 px au lieu de 10). */
+  --text-label: var(--fs-label);
+  --text-label--letter-spacing: var(--label-tracking);
+  /* Navigation mono sur grand écran. */
   --text-nav: clamp(0.6875rem, 0.8vw, 0.8125rem);
   --text-nav--letter-spacing: var(--nav-tracking);
   --text-caption: var(--fs-caption);
@@ -145,11 +145,26 @@
   }
 }
 
+/* L'en-tête et le portrait gardent leur composition mobile en paysage. */
+@custom-variant compact {
+  @media (width < 48rem), (width < 64rem) and (height < 35rem) {
+    @slot;
+  }
+}
+@custom-variant roomy {
+  @media (width >= 64rem), (width >= 48rem) and (height >= 35rem) {
+    @slot;
+  }
+}
+
 /* Actes en rangée : l'animation pose `data-acts-row` sur la section, sur grand écran. */
 @custom-variant acts-row (&:where([data-acts-row], [data-acts-row] *));
 
 :root {
   --header-h: 4.25rem;
+  --control-xl: clamp(3.5rem, 5.25vw, 5.25rem);
+  --fs-label: clamp(0.625rem, 0.8vw, 0.8125rem);
+  --label-tracking: 0.16em;
   /* Univers « Générique » : noir chaud, crème, orange braise. Le site est sombre uniquement. */
   color-scheme: dark;
   --background: #0b0a09;
@@ -187,35 +202,71 @@
   --sidebar-ring: #ff5b2e;
 
   /* Valeurs fluides : téléphone d'abord, grand écran dans la requête ci-dessous. */
-  --gutter: 1rem;
-  /* Approche de la navigation : resserrée sur téléphone pour que tout tienne dès 320 px. */
-  --nav-tracking: 0.12em;
-  --portrait-y: 12%;
+  --gutter: clamp(1rem, 5.2vw, 2rem);
+  --nav-tracking: 0;
+  --portrait-y: 5%;
   --outline-thin: 0.012em;
   --outline-numeral: 1px;
-  --fs-caption: 0.6875rem;
+  --fs-caption: 0.8125rem;
   --fs-meta: 0.9375rem;
   --fs-button: 0.9375rem;
   --fs-body-sm: 1rem;
   --fs-body: 1rem;
   --fs-lead: 1.0625rem;
-  --fs-subtitle: 1.1875rem;
-  --fs-synopsis: 1.625rem;
-  --fs-display-sm: 2.25rem;
+  --fs-subtitle: 1.25rem;
+  --fs-synopsis: clamp(1.375rem, 6vw, 1.625rem);
+  --fs-display-sm: 2rem;
   /* Phrase à compléter de /contact : un cran sous les intertitres sur téléphone, pour que la page
      tienne en un écran ; comme eux dès 48 rem. */
   --fs-display-sentence: 1.875rem;
   /* Titre d'article : « INFORMATIQUE » tient dans la largeur dès 320 px. */
-  --fs-display-title: 14vw;
-  --fs-display-poster: 17vw;
-  --fs-display-md: 17vw;
-  /* « À L'AFFICHE » tient sur une ligne dès 320 px. */
-  --fs-display-lg: 19vw;
-  --fs-display-xl: 20vw;
+  --fs-display-title: min(12vw, 3.75rem);
+  --fs-display-poster: min(9vw, 3rem);
+  --fs-display-md: min(10vw, 3rem);
+  --fs-display-lg: min(12vw, 4rem);
+  --fs-display-xl: min(12.5vw, 4.5rem);
   --fs-display-fit: 17vw;
-  --fs-display-finale: 17.5vw;
-  --fs-display-name: 30vw;
-  --fs-display-numeral: 36vw;
+  --fs-display-finale: min(10.5vw, 4.5rem);
+  /* Le nom tient sur une ligne dans la largeur utile du portrait. */
+  --fs-display-name: min(18.5cqi, 6rem);
+  --fs-display-numeral: 1.875rem;
+}
+
+@media (width < 48rem) {
+  :root {
+    --header-h: 3.75rem;
+    --fs-label: 0.6875rem;
+    --label-tracking: 0.1em;
+    --control-xl: 3.25rem;
+  }
+}
+
+@variant compact {
+  html {
+    scroll-padding-top: var(--header-h);
+  }
+
+  .site-header {
+    background: linear-gradient(var(--background), transparent);
+  }
+
+  .site-header[data-scrolled="true"] {
+    background: color-mix(in srgb, var(--background) 86%, transparent);
+    backdrop-filter: blur(18px);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (scripting: none) {
+    .site-header, .site-header[data-scrolled="true"] {
+      background: var(--background);
+      backdrop-filter: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .site-header {
+      border-bottom: 1px solid var(--foreground);
+    }
+  }
 }
 
 @media (min-width: 48rem) {
@@ -224,8 +275,7 @@
     --nav-tracking: 0.16em;
     --portrait-y: 16%;
     --outline-numeral: 1.5px;
-    /* Le minimum de chaque taille est sa valeur téléphone : le texte ne rapetisse jamais
-       quand l'écran s'élargit (une tablette lit au moins aussi gros qu'un téléphone). */
+    /* Valeurs fluides pour les grands écrans. */
     --fs-caption: clamp(0.6875rem, 0.98vw, 0.9375rem);
     --fs-meta: clamp(0.9375rem, 1.12vw, 1.125rem);
     --fs-button: clamp(0.9375rem, 1.25vw, 1.25rem);
@@ -271,11 +321,53 @@
   }
 }
 
+/* En paysage, le portrait et le texte partagent la largeur du premier écran. */
+@media (34rem <= width < 64rem) and (height < 35rem) {
+  :root {
+    --header-h: 3.25rem;
+  }
+
+  [data-hero] {
+    --gutter: 3.4vw;
+    --portrait-y: 5%;
+    --fs-display-name: min(18.5cqi, 17svh);
+    --control-xl: clamp(2.75rem, 13svh, 3.25rem);
+    padding-top: max(var(--header-h), 17svh);
+  }
+
+  [data-hero-plate] {
+    position: absolute;
+    inset: 1.5rem 0 auto auto;
+    width: 49%;
+    height: calc(100svh - 1.5rem);
+    margin: 0;
+    mask-image: linear-gradient(to right, transparent, black 30%);
+  }
+
+  [data-hero-title], [data-hero-band] > [data-hero-slate] {
+    width: max(18rem, 49vw);
+  }
+
+  [data-hero-title] {
+    margin-top: 0;
+  }
+
+  [data-hero-title] p {
+    margin-bottom: 0.75rem;
+  }
+
+  [data-hero-band] {
+    position: relative;
+    margin-block: 0.75rem;
+    gap: max(1.5rem, calc(70svh - 14rem));
+  }
+}
+
 /* Légende : petites capitales mono espacées. */
 @utility type-label {
   font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: var(--text-label--letter-spacing);
+  font-size: var(--fs-label);
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
 }
 
@@ -313,9 +405,9 @@
     display: block;
     margin-bottom: 0.9em;
     font-family: var(--font-mono);
-    font-size: var(--text-label);
+    font-size: var(--fs-label);
     font-weight: 400;
-    letter-spacing: var(--text-label--letter-spacing);
+    letter-spacing: var(--label-tracking);
     color: var(--color-primary);
   }
 }

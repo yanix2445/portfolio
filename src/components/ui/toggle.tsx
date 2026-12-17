@@ -22,7 +22,7 @@ const toggleVariants = cva(
           "h-8 min-w-8 px-2.5 text-sm font-medium has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         lg: "h-9 min-w-9 px-2.5 text-sm font-medium has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         // Légende mono : filtres du catalogue.
-        label: "h-auto px-4 py-2.5 type-label",
+        label: "h-auto px-4 py-2.5 md:type-label max-md:min-h-11 max-md:grow max-md:border-0 max-md:px-1.5 max-md:text-caption max-md:font-medium",
         // Hérite de la police, de la taille et de l'approche du texte autour.
         inherit: "h-auto px-0 py-0 [font:inherit] [letter-spacing:inherit] [text-transform:inherit]",
       },

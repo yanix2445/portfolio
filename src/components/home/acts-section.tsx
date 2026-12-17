@@ -1,11 +1,61 @@
+import { ChevronDown } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
-import { ACTS } from "@/lib/profile";
+import { ACTS, PRIOR_STUDIES } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"] as const;
 
-// Un acte par expérience, dans l'ordre chronologique. En colonne par défaut :
-// l'animation les met en rangée sur grand écran (variante `acts-row:`).
+// Le parcours commence par la formation la plus récente sur téléphone. Chaque étape
+// garde son propre état d'ouverture pour pouvoir en comparer plusieurs.
+function Timeline() {
+  return (
+    <ol className="px-gutter pb-8 roomy:hidden">
+      {ACTS.toReversed().map((act) => (
+        <li
+          key={act.place}
+          className="relative pl-7 not-last:before:absolute not-last:before:top-6 not-last:before:left-1.5 not-last:before:h-full not-last:before:w-px not-last:before:bg-border"
+        >
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-sm py-4 active:opacity-70 [&::-webkit-details-marker]:hidden">
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute top-6 left-1.5 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-4 ring-background",
+                  act.current ? "bg-primary ring-primary/20" : "border border-muted-foreground bg-background",
+                )}
+              />
+              <span className="flex-1">
+                <span className={cn("type-label block", act.current ? "text-primary" : "text-muted-foreground")}>
+                  {act.period}
+                </span>
+                <span className="mt-1 block text-subtitle leading-tight font-bold">{act.place}</span>
+                <span className="mt-0.5 block text-meta leading-snug text-soft">{act.role}</span>
+              </span>
+              <ChevronDown
+                aria-hidden
+                className="size-5 shrink-0 text-muted-foreground group-open:rotate-180 group-open:text-primary motion-safe:transition-transform motion-safe:duration-200"
+              />
+            </summary>
+            <div className="space-y-3 pb-5 text-body text-soft">
+              <p>{act.text}</p>
+              <p className="text-meta text-muted-foreground">
+                {act.note} · {act.keywords.join(" · ")}
+              </p>
+              {act.current && (
+                <ul className="space-y-1 text-meta">
+                  <li>{PRIOR_STUDIES.bts}</li>
+                  <li>{PRIOR_STUDIES.bac}</li>
+                </ul>
+              )}
+            </div>
+          </details>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function ActsSection() {
   return (
     <section
@@ -13,17 +63,18 @@ export function ActsSection() {
       className="relative border-t border-border acts-row:h-screen acts-row:overflow-hidden"
       data-acts
     >
-      <h2 id="acts-title" className="sr-only">
+      <h2 id="acts-title" className="type-poster px-gutter pt-10 pb-3 text-display-lg roomy:sr-only">
         Mon parcours
       </h2>
+      <Timeline />
       <div
-        className="flex flex-col acts-row:h-full acts-row:w-max acts-row:flex-row acts-row:will-change-transform"
+        className="flex flex-col compact:hidden acts-row:h-full acts-row:w-max acts-row:flex-row acts-row:will-change-transform"
         data-acts-track
       >
         {ACTS.map((act, index) => (
           <article
             key={act.place}
-            className="relative grid items-end gap-5 border-b border-border px-gutter py-14 md:grid-cols-[0.85fr_1.15fr] md:gap-[4vw] md:py-[12vh] acts-row:h-full acts-row:flex-[0_0_100vw] acts-row:border-b-0 acts-row:pt-[15vh]"
+            className="relative grid grid-cols-[0.85fr_1.15fr] items-end gap-[4vw] border-b border-border px-gutter py-[12vh] acts-row:h-full acts-row:flex-[0_0_100vw] acts-row:border-b-0 acts-row:pt-[15vh]"
             data-act
           >
             <div
@@ -47,7 +98,7 @@ export function ActsSection() {
               <p className="mt-[2.2vh] text-subtitle" data-act-item>
                 {act.role}
               </p>
-              <p className="mt-[2.2vh] text-body text-soft md:max-w-[40vw]" data-act-item>
+              <p className="mt-[2.2vh] max-w-[40vw] text-body text-soft" data-act-item>
                 {act.text}
               </p>
               <ul className="mt-[3vh] flex flex-wrap gap-2" data-act-item>

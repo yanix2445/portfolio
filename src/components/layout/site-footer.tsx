@@ -7,16 +7,16 @@ const EXTERNAL_LINKS = [
   { href: CONTACT.linkedin, label: "LinkedIn" },
 ] as const;
 
-const LINK = "rounded-sm transition-colors duration-200 hover:text-foreground";
+const LINK = "rounded-sm max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:active:text-primary transition-colors duration-200 hover:text-foreground";
 
 export function SiteFooter() {
   return (
-    <footer className="type-label border-t border-border text-muted-foreground">
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 px-gutter py-4 md:gap-y-4 md:py-7">
+    <footer className="border-t border-border text-muted-foreground max-md:text-caption md:type-label">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 px-gutter py-2 md:gap-y-4 md:py-7">
         <p>© {OWNER.fullName}</p>
-        <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 md:gap-y-3">
+        <ul className="flex flex-wrap items-center gap-x-5 max-md:w-full max-md:text-soft md:gap-x-6 md:gap-y-3">
           {/* Sur téléphone, l'adresse a sa ligne : les liens courts restent groupés dessous. */}
-          <li className="max-sm:w-full">
+          <li className="max-md:w-full">
             <a href={`mailto:${CONTACT.email}`} className={LINK}>
               {CONTACT.email}
             </a>

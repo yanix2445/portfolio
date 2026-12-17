@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 
-import { EASE_ENTER, MOTION_OK, gsap, useGSAP } from "@/components/animations/gsap";
+import { EASE_ENTER, WIDE, gsap, useGSAP } from "@/components/animations/gsap";
 
 const POSTER_TILT = [-5, 3, 6];
 
@@ -32,7 +32,7 @@ export function Reveal({ children }: { children: ReactNode }) {
     () => {
       const mm = gsap.matchMedia();
 
-      mm.add(MOTION_OK, () => {
+      mm.add(WIDE, () => {
         for (const group of gsap.utils.toArray<HTMLElement>("[data-reveal-group]", scope.current)) {
           for (const [kind, preset] of Object.entries(PRESETS)) {
             const targets = group.querySelectorAll<HTMLElement>(`[data-reveal="${kind}"]`);

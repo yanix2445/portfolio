@@ -19,7 +19,7 @@ export function FinaleSection() {
   return (
     <section
       aria-labelledby="finale-title"
-      className="grid place-items-center border-t border-border px-gutter py-22 text-center md:min-h-svh md:py-[12vh]"
+      className="grid place-items-center border-t border-border px-gutter py-14 text-center md:min-h-svh md:py-[12vh]"
       data-reveal-group
     >
       <div>
@@ -46,10 +46,10 @@ export function FinaleSection() {
         <div className="mt-[5vh] flex flex-wrap justify-center gap-2.5 md:gap-[1vw]">
           {/* Ouvre le formulaire avec le motif « Alternance » déjà choisi. L'e-mail reste
               dans le pied de page. */}
-          <Button asChild size="xl" data-reveal="button">
+          <Button asChild size="xl" className="max-md:w-full" data-reveal="button">
             <Link href="/contact?motif=alternance">Proposer une alternance</Link>
           </Button>
-          <Button asChild variant="outline" size="xl" data-reveal="button">
+          <Button asChild variant="outline" size="xl" className="max-md:flex-1 max-md:px-2" data-reveal="button">
             <BookCallLink />
           </Button>
           <Button asChild variant="outline" size="xl" data-reveal="button">
