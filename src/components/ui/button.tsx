@@ -25,9 +25,9 @@ const buttonVariants = cva(
           "h-8 gap-1.5 px-2.5 text-sm font-medium has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         lg: "h-9 gap-1.5 px-2.5 text-sm font-medium has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         // Légende mono : en-tête, liens d'accès, actions secondaires.
-        label: "h-auto gap-2 px-4 py-2.5 type-label",
+        label: "h-auto max-md:min-h-11 gap-2 px-4 py-2.5 type-label",
         // Grand appel à l'action : hero sur téléphone, fin de l'accueil, envoi du formulaire.
-        xl: "h-control-xl gap-3 rounded-xl px-7 text-button motion-safe:hover:-translate-y-0.75 md:px-9",
+        xl: "h-control-xl gap-3 max-md:active:duration-100 rounded-xl px-7 text-button motion-safe:hover:-translate-y-0.75 md:px-9",
         icon: "size-8 text-sm font-medium",
         "icon-lg": "size-9 text-sm font-medium",
       },

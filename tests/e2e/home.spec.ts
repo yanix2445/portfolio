@@ -2,8 +2,8 @@ import { readdirSync } from "node:fs";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { ACTS, CERTIFICATIONS, OPENING } from "../../src/lib/profile";
-import { OWNER } from "../../src/lib/site";
+import { ACTS, CERTIFICATIONS, FIELD_WORK, OPENING, SHEET } from "../../src/lib/profile";
+import { BOOKING, CV_PATH, OWNER } from "../../src/lib/site";
 
 const SECTION_IDS = [
   "hero-title",
@@ -324,7 +324,7 @@ test.describe("mise en scène sur grand écran", () => {
 
     await expect(page.locator(".pin-spacer")).toHaveCount(0);
     await expect(page.locator("[data-acts]")).not.toHaveAttribute("data-acts-row");
-    await expect(page.locator("[data-hero-synopsis-flow]")).toBeVisible();
+    await expect(page.locator("[data-hero-synopsis-flow]")).toBeHidden();
     await expect(async () => {
       const photo = await box(page, "[data-hero-photo]");
       const frame = await box(page, "[data-hero-plate]");
@@ -404,7 +404,7 @@ test.describe("accueil sur téléphone en paysage", () => {
 
     await expect(page.locator(".pin-spacer")).toHaveCount(0);
     await expect(page.locator("[data-acts]")).not.toHaveAttribute("data-acts-row");
-    await expect(page.locator("[data-hero-synopsis-flow]")).toBeVisible();
+    await expect(page.locator("[data-hero-synopsis-flow]")).toBeHidden();
     expect(await overflowsHorizontally(page)).toBe(false);
   });
 });
@@ -448,31 +448,119 @@ test.describe("accueil sans JavaScript", () => {
   });
 });
 
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 375, height: 667 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+  { width: 568, height: 320 },
+  { width: 844, height: 390 },
+]) {
+  test.describe(`affiche mobile en ${viewport.width} × ${viewport.height}`, () => {
+    test.use({ viewport, isMobile: true, hasTouch: true });
+
+    test("nom sur une ligne, portrait entier et trois actions sans défiler", async ({ page }) => {
+      await page.goto("/");
+      await page.evaluate(() => document.fonts.ready);
+      const hero = page.locator("[data-hero]");
+      const words = hero.locator("[data-hero-line]");
+      const tops = await words.evaluateAll((lines) => lines.map((line) => line.getBoundingClientRect().top));
+      expect(tops).toHaveLength(2);
+      expect(tops[0]).toBe(tops[1]);
+      expect(await headCrop(page)).toBeLessThan(HEAD_MARGIN);
+      await expect(hero.getByText(OPENING.role, { exact: true })).toBeInViewport({ ratio: 1 });
+      for (const href of ["/contact?motif=alternance", CV_PATH, BOOKING.url]) {
+        const action = hero.locator(`a[href="${href}"]`);
+        await expect(action).toBeInViewport({ ratio: 1 });
+        expect(await action.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+      }
+      expect(await overflowsHorizontally(page)).toBe(false);
+    });
+  });
+}
+
 test.describe("accueil sur mobile", () => {
-  test.use({ viewport: { width: 375, height: 812 } });
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
   test("aucun débordement horizontal, actes en colonne", async ({ page }) => {
     await page.goto("/");
     await scrollThrough(page);
 
     expect(await overflowsHorizontally(page)).toBe(false);
-    const lefts = await page
-      .locator("[data-act]")
+    const steps = page.locator("[data-acts] summary");
+    await expect(steps).toHaveCount(ACTS.length);
+    const lefts = await steps
       .evaluateAll((acts) => acts.map((act) => Math.round(act.getBoundingClientRect().left)));
     expect(new Set(lefts).size).toBe(1);
     await expect(page.locator(".pin-spacer")).toHaveCount(0);
   });
 
-  test("le nom d'un organisme ne déborde pas sur les feuilles de sa couronne", async ({ page }) => {
+  test("le parcours suit le premier écran et chaque étape se déplie au toucher", async ({ page }) => {
     await page.goto("/");
+    await expect(page.locator("[data-hero-synopsis-flow]")).toBeHidden();
+    const steps = page.locator("[data-acts] details");
+    await expect(steps.first()).toContainText(ACTS.at(-1)!.place);
+    for (const act of ACTS) {
+      const step = steps.filter({ hasText: act.place });
+      const description = step.getByText(act.text, { exact: true });
+      await expect(description).toBeHidden();
+      await step.locator("summary").tap();
+      await expect(description).toBeVisible();
+      await step.locator("summary").tap();
+      await expect(description).toBeHidden();
+    }
+  });
 
-    const overflowing = await page.locator("[data-laurel-body]").evaluateAll(
-      (bodies) =>
-        bodies.filter((body) => {
-          const limit = body.getBoundingClientRect().width + 1;
-          return [...body.children].some((child) => child.getBoundingClientRect().width > limit);
-        }).length,
-    );
-    expect(overflowing).toBe(0);
+  test("les huit domaines et leurs détails se lisent sans ouvrir de volet", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const section = page.getByRole("region", { name: "Compétences" });
+    await section.evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await expect(section.getByText(FIELD_WORK.text)).toBeVisible();
+    for (const row of SHEET) {
+      if (row.label === "Formation") continue;
+      const title = section.getByRole("term").filter({ hasText: row.label });
+      await expect(title).toBeVisible();
+      const items = title.locator("..").getByRole("definition");
+      await expect(items).toBeVisible();
+      await expect(items).toContainText("mobileItems" in row ? row.mobileItems : row.items);
+      if ("mobileDetails" in row) await expect(items).toContainText(row.mobileDetails);
+      if ("aside" in row) await expect(items).toContainText(row.aside);
+    }
+    const cream = await section.evaluate((el) => getComputedStyle(el).color);
+    for (const term of ["Windows Server", "Active Directory", "Microsoft 365", "TCP/IP", "PowerShell"]) {
+      const keyword = section.getByText(term, { exact: true });
+      await expect(keyword).toHaveCSS("font-weight", "600");
+      await expect(keyword).toHaveCSS("color", cream);
+    }
+    const height = await section.evaluate((el) => el.getBoundingClientRect().height);
+    expect(height).toBeLessThan(page.viewportSize()!.height * 1.4);
+  });
+
+  test("les certifications sont toutes lisibles et regroupées par organisme", async ({ page }) => {
+    await page.goto("/");
+    const groups = page.locator("section[aria-labelledby='awards-title'] dl");
+    await expect(groups.locator("dt")).toHaveCount(new Set(CERTIFICATIONS.map((cert) => cert.issuer)).size);
+    for (const cert of CERTIFICATIONS) {
+      const issuer = groups.locator("div").filter({ hasText: cert.issuer });
+      await expect(issuer.getByText(cert.title, { exact: true })).toBeVisible();
+    }
+    expect(await overflowsHorizontally(page)).toBe(false);
+  });
+});
+
+test.describe("lecture sur téléphone sans JavaScript", () => {
+  test.use({ viewport: { width: 320, height: 568 }, javaScriptEnabled: false });
+
+  test("les expériences et les compétences restent consultables", async ({ page }) => {
+    await page.goto("/");
+    const step = page.locator("[data-acts] details").first();
+    await step.locator("summary").click();
+    await expect(step.getByText(ACTS.at(-1)!.text)).toBeVisible();
+    const skills = page.getByRole("region", { name: "Compétences" }).getByRole("definition");
+    for (const skill of ["Windows Server", "TCP/IP", "Python", "TypeScript", "Next.js", "YAML"]) {
+      await expect(skills.filter({ hasText: skill })).toBeVisible();
+    }
+    expect(await overflowsHorizontally(page)).toBe(false);
   });
 });

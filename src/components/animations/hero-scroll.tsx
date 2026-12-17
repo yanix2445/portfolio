@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 
-import { EASE_ENTER, MOTION_OK, ScrollTrigger, WIDE, gsap, useGSAP } from "@/components/animations/gsap";
+import { EASE_ENTER, ScrollTrigger, WIDE, gsap, useGSAP } from "@/components/animations/gsap";
 
 // Au-delà de ce délai, le nom est déjà lu : on ne le fait pas disparaître pour le rejouer.
 const INTRO_MAX_DELAY_MS = 1500;
@@ -18,7 +18,7 @@ export function HeroScroll({ children }: { children: ReactNode }) {
 
       // Les états de départ sont posés d'un coup, puis chaque élément rejoint sa place :
       // rien ne reste affiché pour disparaître ensuite.
-      mm.add(MOTION_OK, () => {
+      mm.add(WIDE, () => {
         if (performance.now() > INTRO_MAX_DELAY_MS) return;
         gsap.set("[data-hero-photo]", { scale: 1.12, opacity: 0 });
         gsap.set("[data-hero-line]", { yPercent: 108 });

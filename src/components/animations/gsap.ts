@@ -15,7 +15,6 @@ export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 // En rem comme le `md:` de Tailwind : la mise en page et l'animation basculent au même endroit.
 const ROOMY = "(min-width: 48rem) and (min-height: 35rem)";
 export const WIDE = `${ROOMY} and ${MOTION_OK}`;
-export const NARROW = `(not (${ROOMY})) and ${MOTION_OK}`;
 
 /** Ease-out appuyé pour les entrées. */
 export const EASE_ENTER = "expo.out";

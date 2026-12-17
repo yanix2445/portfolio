@@ -2,10 +2,10 @@
 
 import { useRef, type ReactNode } from "react";
 
-import { EASE_ENTER, NARROW, WIDE, gsap, useGSAP } from "@/components/animations/gsap";
+import { EASE_ENTER, WIDE, gsap, useGSAP } from "@/components/animations/gsap";
 
 // Grand écran : la section est épinglée et les actes défilent à l'horizontale.
-// Petit écran : les actes restent en colonne et apparaissent un à un.
+// Sur téléphone, la chronologie est interactive sans animation au défilement.
 // Moins de mouvement : rien ne tourne, les actes restent en colonne.
 export function ActsScroll({ children }: { children: ReactNode }) {
   const scope = useRef<HTMLDivElement>(null);
@@ -86,19 +86,6 @@ export function ActsScroll({ children }: { children: ReactNode }) {
         return () => {
           delete root.dataset.actsRow;
         };
-      });
-
-      mm.add(NARROW, () => {
-        for (const act of acts) {
-          gsap.from(act.querySelectorAll("[data-act-num], [data-act-item]"), {
-            y: 36,
-            opacity: 0,
-            duration: 0.9,
-            ease: EASE_ENTER,
-            stagger: 0.06,
-            scrollTrigger: { trigger: act, start: "top 84%", once: true },
-          });
-        }
       });
     },
     { scope },
