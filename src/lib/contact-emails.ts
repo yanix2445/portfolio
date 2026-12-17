@@ -8,9 +8,9 @@ import { COLOR } from "@/lib/palette";
 import { BOOKING, OWNER, SITE_HOST, SITE_URL } from "@/lib/site";
 
 /** Délai de réponse promis au visiteur. */
-export const REPLY_DELAY = { label: "48 à 72 heures", short: "48 à 72 h", maxHours: 72 } as const;
+const REPLY_DELAY = { label: "48 à 72 heures", short: "48 à 72 h", maxHours: 72 } as const;
 
-export type Email = { subject: string; html: string; text: string };
+type Email = { subject: string; html: string; text: string };
 
 const FONT = {
   display: "Impact, Haettenschweiler, 'Arial Narrow Bold', 'Helvetica Neue', Arial, sans-serif",
@@ -18,7 +18,7 @@ const FONT = {
   mono: "'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace",
 } as const;
 
-export function escapeHtml(value: string): string {
+function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")

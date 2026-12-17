@@ -265,7 +265,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
         {/* La signature de la phrase : l'envoi, le délai de réponse et la confidentialité. */}
         <div className="flex flex-col gap-3 md:gap-[1.6svh]">
           <FieldDescription className="max-md:text-caption">
-            Réponse sous 48 à 72 h, avec un accusé de réception. Rien n&apos;est conservé par le
+            Réponse sous 48 à 72 h. Rien n&apos;est conservé par le
             site. <Link href="/mentions-legales">Mentions légales et confidentialité</Link>
           </FieldDescription>
           <Button type="submit" size="xl" aria-disabled={busy} className="w-full">
