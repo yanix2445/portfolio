@@ -182,7 +182,7 @@ All interactive primitives are shadcn/ui components in `src/components/ui/`, the
 - **Field, Input, Textarea**: the contact form. Errors sit under the field and are linked to it.
 - **Sonner**: form feedback.
 - **Poster** (`components/projects/poster.tsx`) — The home page uses ember, cream and dark posters in that order. The catalog uses dark posters with titles that turn ember on hover or keyboard focus. Each poster shows the project status, short title and summary. Below 48rem, the domain appears next to the status and an arrow sits beside the title.
-- **Laurel** (`components/home/laurel.tsx`): one wreath per certification on wide screens. On phones group the titles and badges by issuer. Use one wreath for an issuer without badges.
+- **Laurel** (`components/home/laurel.tsx`) frames each course badge on wide screens. On phones, group titles and badges by issuer. Show the supplied Foundations badge once beside the Anthropic wordmark above the three courses, without a wreath.
 
 Keyboard focus is a 2 px ember outline everywhere; form fields use the shadcn ring in the same color.
 
@@ -204,4 +204,4 @@ On the home page, GSAP controls entrances and pinned scenes through `data-*` att
 - Don't use pill-shaped buttons or badges.
 - Don't add a second accent color, shadows, glass panels or gradient text.
 - Don't hide content in CSS for an animation to reveal.
-- Don't redraw a brand logo for a certification: show the official badge file or plain text.
+- Keep each official course badge. Use the Google and Anthropic wordmarks, the [Cisco logo](https://brand-assets.security.cisco.com/cisco-dark.svg) and the [horizontal Club EBIOS logo](https://club-ebios.org/site/wp-content/themes/club-ebios/img/ClubEBIOS-Logo-Mobile.png) on the dark background. Use plain text for issuers without a logo.
