@@ -6,7 +6,7 @@ import {
   EntryPageFallback,
   entryMetadata,
   entryStaticParams,
-} from "@/components/content/entry-page";
+} from "@/components/content/entry-route";
 import { StatusBadge } from "@/components/projects/status-badge";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";

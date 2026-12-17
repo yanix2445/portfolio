@@ -48,13 +48,16 @@ export async function entryShareImage(collection: Collection, params: Params) {
     imageFonts(),
     publicImage(PORTRAIT.src),
     metadata.cover ? publicImage(metadata.cover) : null,
-    getOutline(collection, entry.slug),
+    collection === "veille" ? getOutline(collection, entry.slug) : null,
   ]);
 
-  const project = collection === "projets" ? toProject(entry) : null;
-  const facts = project
-    ? [KIND.projets, DOMAIN_LABEL[project.domain], STATUS_LABEL[project.status]]
-    : [KIND.veille, formatDate(metadata.date), `${outline.minutes} min`];
+  let facts: string[];
+  if (outline) {
+    facts = [KIND.veille, formatDate(metadata.date), `${outline.minutes} min`];
+  } else {
+    const { domain, status } = toProject(entry);
+    facts = [KIND.projets, DOMAIN_LABEL[domain], STATUS_LABEL[status]];
+  }
   const title = frenchSpacing(metadata.title);
   const titleWidth = cover ? 560 : 1056;
 

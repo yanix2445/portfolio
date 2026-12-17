@@ -3,7 +3,7 @@ import "./setup-content";
 import { describe, expect, it } from "vitest";
 
 import sitemap from "@/app/sitemap";
-import { entryMetadata } from "@/components/content/entry-page";
+import { entryMetadata } from "@/components/content/entry-route";
 import { getEntry } from "@/lib/content";
 import { CERTIFICATIONS } from "@/lib/profile";
 import { CONTACT, SITE_URL } from "@/lib/site";

@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 
+import { EntryPage } from "@/components/content/entry-page";
 import {
-  EntryPage,
   EntryPageFallback,
   entryMetadata,
   entryStaticParams,
-} from "@/components/content/entry-page";
+} from "@/components/content/entry-route";
 
 // Un slug absent de generateStaticParams est rendu en entier avant la réponse :
 // notFound() renvoie alors un vrai statut 404 au lieu d'un shell en 200.

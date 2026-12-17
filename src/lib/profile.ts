@@ -44,7 +44,7 @@ export const OPENING = {
   ],
 } as const;
 
-export type Act = {
+type Act = {
   /** Début, `YYYY` ou `YYYY-MM` : sert uniquement à vérifier l'ordre. */
   start: string;
   /** Période affichée après « Acte N ». */
@@ -109,7 +109,7 @@ export const ACTS: readonly Act[] = [
   },
 ];
 
-export type SheetRow = {
+type SheetRow = {
   label: string;
   items: string;
   /** Précision secondaire, affichée en retrait. */

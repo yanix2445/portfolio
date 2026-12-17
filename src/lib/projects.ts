@@ -19,9 +19,9 @@ export type ProjectFields = {
   context?: ProjectContext;
   /** Titre court pour l'affiche. À défaut, le titre de la fiche. */
   poster?: string;
-  /** Image de l'affiche (capture, photo, schéma), chemin dans `public/`, ex. `/images/projets/<slug>.jpg`. */
+  /** Image de partage (capture, photo, schéma), chemin dans `public/`, ex. `/images/projets/<slug>.jpg`. */
   cover?: string;
-  /** Description de l'image pour les lecteurs d'écran, sur la page du projet. */
+  /** Description de l'image pour les lecteurs d'écran, dans un article de veille. */
   coverAlt?: string;
 };
 
@@ -51,7 +51,7 @@ export const CONTEXT_LABEL: Record<ProjectContext, string> = {
   personnel: "Personnel",
 };
 
-export const CONTEXT_ORDER: readonly ProjectContext[] = ["entreprise", "formation", "personnel"];
+const CONTEXT_ORDER: readonly ProjectContext[] = ["entreprise", "formation", "personnel"];
 
 /** Les cadres qui ont au moins un projet, dans l'ordre d'affichage. */
 export function presentContexts(projects: readonly Project[]): ProjectContext[] {
@@ -67,7 +67,7 @@ export const DOMAIN_LABEL: Record<ProjectDomain, string> = {
   autre: "Autre",
 };
 
-export const DOMAIN_ORDER: readonly ProjectDomain[] = [
+const DOMAIN_ORDER: readonly ProjectDomain[] = [
   "systemes",
   "reseau",
   "securite",
@@ -88,8 +88,6 @@ export type Project = {
   status: ProjectStatus;
   domain: ProjectDomain;
   context: ProjectContext;
-  /** Image de l'affiche, ou `null` sans image. */
-  cover: string | null;
 };
 
 type ProjectSource = {
@@ -112,11 +110,10 @@ export function toProject({ slug, metadata }: ProjectSource): Project {
     status: metadata.status && metadata.status in STATUS_LABEL ? metadata.status : "released",
     domain: metadata.domain && metadata.domain in DOMAIN_LABEL ? metadata.domain : "autre",
     context: metadata.context && metadata.context in CONTEXT_LABEL ? metadata.context : "personnel",
-    cover: metadata.cover ?? null,
   };
 }
 
-export const FEATURED_COUNT = 3;
+const FEATURED_COUNT = 3;
 
 /**
  * Les projets à la une : ceux marqués `featured` d'abord (par `rank`), complétés par les plus récents.

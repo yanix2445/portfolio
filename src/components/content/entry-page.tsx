@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,42 +14,14 @@ import {
   getEntries,
   getEntry,
   getOutline,
-  getSlugs,
-  type Collection,
   type EntryDocument,
 } from "@/lib/content";
-import { BASE_OPEN_GRAPH } from "@/lib/site";
 import { entryGraph } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
 import { fitTitle } from "@/lib/title-fit";
 import { frenchSpacing } from "@/lib/typography";
 
 const VEILLE_BACK = { href: "/veille", label: "← Toute la veille" };
-
-export async function entryStaticParams(collection: Collection) {
-  const slugs = await getSlugs(collection);
-  return slugs.map((slug) => ({ slug }));
-}
-
-export async function entryMetadata(collection: Collection, slug: string): Promise<Metadata> {
-  const entry = await getEntry(collection, slug);
-  if (!entry) return {};
-  const { title, summary, seoTitle = title, description = summary } = entry.metadata;
-  const url = `/${collection}/${slug}`;
-  return {
-    title: seoTitle,
-    description,
-    alternates: { canonical: url },
-    openGraph: {
-      ...BASE_OPEN_GRAPH,
-      type: "article",
-      title,
-      description,
-      url,
-      // L'image de partage vient du `opengraph-image.tsx` de la route : une par fiche.
-    },
-  };
-}
 
 /** L'article qui suit dans le journal de veille, en boucle. */
 async function nextEntry(slug: string) {
@@ -132,11 +103,6 @@ const READING = "mx-auto w-full min-w-0 max-w-[75ch] text-body";
 
 /** Colonne latérale : alignée sur le bloc de lecture tant qu'elle est empilée, collante dès `lg`. */
 const SIDE = cn(READING, "lg:sticky lg:top-[calc(var(--header-h)+5vh)] lg:row-start-1 lg:mx-0 lg:max-w-none");
-
-/** Place réservée pendant la navigation, le temps que la fiche arrive : évite le saut du pied de page. */
-export function EntryPageFallback() {
-  return <div aria-busy="true" className="min-h-svh" />;
-}
 
 // Article de veille monté comme un générique : titre d'affiche,
 // bandeau des faits, puis le sommaire en séquences à gauche et le texte à droite.
