@@ -4,7 +4,7 @@
 export type Certification = {
   issuer: string;
   title: string;
-  /** Badge officiel fourni par Yanis, dans `public/images/certifs/`. Sans badge : texte seul. */
+  /** Badge officiel de la formation, dans `public/images/certifs/`. */
   badge?: string;
   /** Page publique qui permet de vérifier la certification. */
   verifyUrl?: string;

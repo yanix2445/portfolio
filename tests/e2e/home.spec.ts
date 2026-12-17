@@ -17,6 +17,28 @@ const SECTION_IDS = [
 const PROJECT_COUNT = readdirSync("src/content/projets").filter((file) => file.endsWith(".mdx")).length;
 const STATUS_LABELS = /À l'affiche|En cours|Prochainement/;
 
+async function checkIssuerLogos(page: Page, layout: "mobile" | "desktop") {
+  const awards = page.getByRole("region", { name: "Certifications" });
+  for (const name of ["Cisco", "Google", "Club EBIOS", "Anthropic"]) {
+    const logos = awards.getByRole("img", { name, exact: true });
+    const count = layout === "desktop" && name === "Google" ? 2 : 1;
+    await expect(logos).toHaveCount(count);
+    for (const logo of await logos.all()) {
+      await logo.scrollIntoViewIfNeeded();
+      await expect(logo).toBeVisible();
+      await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
+  }
+  const group = awards.locator("dl > div").filter({ has: page.getByAltText("Anthropic") });
+  const badge = group.getByRole("img", { name: "Claude Certified Associate – Foundations" });
+  await expect(badge).toBeVisible();
+  await expect.poll(() => badge.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(group.locator("svg")).toHaveCount(0);
+  for (const cert of CERTIFICATIONS.filter(({ issuer }) => issuer === "Anthropic")) {
+    await expect(group.getByText(cert.title, { exact: true })).toBeVisible();
+  }
+}
+
 function sectionIds(page: Page) {
   return page
     .locator("main section[aria-labelledby]")
@@ -109,7 +131,7 @@ test.describe("accueil", () => {
     }
   });
 
-  test("affiche les 5 actes, la fiche technique et une couronne par certification", async ({ page }) => {
+  test("affiche les 5 actes, la fiche technique, les badges et les logos des organismes", async ({ page }) => {
     await page.goto("/");
 
     await expect(page.locator("[data-act]")).toHaveCount(ACTS.length);
@@ -117,9 +139,10 @@ test.describe("accueil", () => {
       await expect(page.getByRole("heading", { level: 3, name: act.place })).toBeAttached();
     }
     await expect(page.locator("section[aria-labelledby='awards-title'] li")).toHaveCount(
-      CERTIFICATIONS.length,
+      CERTIFICATIONS.filter(({ badge }) => badge).length,
     );
     await expect(page.getByRole("heading", { level: 2, name: "Fiche technique" })).toBeAttached();
+    await checkIssuerLogos(page, "desktop");
   });
 });
 
@@ -541,8 +564,10 @@ test.describe("accueil sur mobile", () => {
     await page.goto("/");
     const groups = page.locator("section[aria-labelledby='awards-title'] dl");
     await expect(groups.locator("dt")).toHaveCount(new Set(CERTIFICATIONS.map((cert) => cert.issuer)).size);
+    await checkIssuerLogos(page, "mobile");
     for (const cert of CERTIFICATIONS) {
-      const issuer = groups.locator("div").filter({ hasText: cert.issuer });
+      const label = page.getByText(cert.issuer, { exact: true }).or(page.getByAltText(cert.issuer));
+      const issuer = groups.locator("div").filter({ has: label });
       await expect(issuer.getByText(cert.title, { exact: true })).toBeVisible();
     }
     expect(await overflowsHorizontally(page)).toBe(false);
