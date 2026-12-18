@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { EASE_ENTER, MOTION_OK, gsap, useGSAP } from "@/components/animations/gsap";
+import { MobileCatalog } from "@/components/projects/mobile-catalog";
 import { POSTER_SLOT, Poster } from "@/components/projects/poster";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -19,11 +20,8 @@ import {
   type ProjectDomain,
 } from "@/lib/projects";
 
-const ALL = "all";
-
-type Filters = { context: ProjectContext | typeof ALL; domain: ProjectDomain | typeof ALL };
-
-const NO_FILTER: Filters = { context: ALL, domain: ALL };
+import { ALL, matches, NO_FILTER, type Filters } from "./filters";
+import { MobileFilters } from "./mobile-filters";
 
 // Les filtres sont gardés dans l'adresse (`?cadre=formation&domaine=reseau`) : une sélection se
 // partage par lien. La page reste prérendue : l'adresse est lue après l'hydratation.
@@ -65,7 +63,7 @@ function FilterGroup<Value extends string>({
 }) {
   if (options.length < 2) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-md:w-full">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <span aria-hidden className="type-label text-muted-foreground">
         {name}
       </span>
@@ -74,7 +72,7 @@ function FilterGroup<Value extends string>({
         variant="outline"
         size="label"
         aria-label={label}
-        className="flex-wrap max-md:w-full max-md:gap-1 max-md:rounded-xl max-md:bg-secondary max-md:p-1"
+        className="flex-wrap"
         value={value}
         // Un filtre reste toujours actif : recliquer sur le filtre courant ne le retire pas.
         onValueChange={(next) => next && onChange(next as Value | typeof ALL)}
@@ -92,37 +90,38 @@ function FilterGroup<Value extends string>({
 
 // Liste filtrable des projets, par cadre (entreprise, formation, personnel) et par domaine.
 // Les filtres se combinent. Le rendu serveur liste tout : sans JavaScript, rien n'est masqué.
-export function Catalog({ projects }: { projects: readonly Project[] }) {
+export function Catalog({ projects, children }: {
+  projects: readonly Project[];
+  children: ReactNode;
+}) {
   const [filters, setFilters] = useState<Filters>(NO_FILTER);
   const grid = useRef<HTMLDivElement>(null);
   const contexts = presentContexts(projects);
   const domains = presentDomains(projects);
+  const canFilter = contexts.length > 1 || domains.length > 1;
+  const filtered = filters.domain !== ALL || filters.context !== ALL;
   const statuses = presentStatuses(projects).filter((status) => status !== "in-progress");
-  const visible = projects.filter(
-    (project) =>
-      (filters.context === ALL || project.context === filters.context) &&
-      (filters.domain === ALL || project.domain === filters.domain),
-  );
+  const visible = projects.filter((project) => matches(project, filters));
 
   useEffect(() => {
-    // Après l'hydratation : le rendu serveur ne connaît pas l'adresse.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- l'adresse n'existe qu'au navigateur
-    setFilters(readFilters(contexts, domains));
-    // Les listes viennent des projets, fixes pendant la vie de la page.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    setFilters(readFilters(presentContexts(projects), presentDomains(projects)));
+  }, [projects]);
 
   function update(next: Partial<Filters>) {
     const merged = { ...filters, ...next };
     setFilters(merged);
     writeFilters(merged);
+    // Rétablir l'espacement initial et le titre complet au-dessus des résultats.
+    if (window.matchMedia("(width < 48rem)").matches) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }
 
-  // Les affiches arrivent en léger décalé, au chargement puis à chaque filtre : on voit ce qui a
-  // changé. Court (moins d'une demi-seconde) et jamais avec la réduction des animations.
+  // Sur téléphone, la liste reste immobile et les filtres répondent dès l'appui.
   useGSAP(
     () => {
-      gsap.matchMedia().add(MOTION_OK, () => {
+      gsap.matchMedia().add(`(min-width: 48rem) and ${MOTION_OK}`, () => {
         gsap.from("[data-poster]", {
           y: 24,
           opacity: 0,
@@ -138,54 +137,77 @@ export function Catalog({ projects }: { projects: readonly Project[] }) {
 
   return (
     <>
-      <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-border pt-[2.4vh] md:mt-[7vh] md:mb-[4vh]">
-        <div className="flex flex-wrap gap-x-6 gap-y-3 max-md:w-full">
-          <FilterGroup
-            name="Cadre"
-            label="Filtrer par cadre"
-            value={filters.context}
-            options={contexts.map((context) => ({ value: context, label: CONTEXT_LABEL[context] }))}
-            onChange={(context) => update({ context })}
-          />
-          <FilterGroup
-            name="Domaine"
-            label="Filtrer par domaine"
-            value={filters.domain}
-            options={domains.map((domain) => ({ value: domain, label: DOMAIN_LABEL[domain] }))}
-            onChange={(domain) => update({ domain })}
-          />
+      <div className="catalog-toolbar max-md:z-10 max-md:-mx-gutter max-md:flex max-md:flex-wrap max-md:items-center max-md:justify-between max-md:gap-2 max-md:bg-background max-md:px-gutter max-md:pt-2 max-md:pb-3 md:contents">
+        <div className="catalog-heading max-md:flex max-md:items-center max-md:gap-2.5 max-md:[&>header>p]:sr-only md:contents">
+          {children}
+          <span
+            aria-hidden
+            className="grid h-6.5 min-w-6.5 place-items-center rounded-full bg-primary/12 px-2 text-sm font-semibold text-primary tabular-nums md:hidden"
+          >
+            {visible.length}
+          </span>
         </div>
-        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 type-label text-muted-foreground">
-          {/* Les statuts empruntent au cinéma : leur sens, en clair, une fois pour toutes. */}
-          {statuses.length > 0 ? (
-            <dl className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Statuts">
-              {statuses.map((status) => (
-                <div key={status} className="flex gap-[0.6em]">
-                  <dt className="text-foreground">{STATUS_LABEL[status]}</dt>
-                  <dd>{STATUS_MEANING[status]}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-          <p aria-live="polite" data-catalog-count>
-            {visible.length === 0
-              ? "Aucun projet"
-              : `${visible.length} ${visible.length > 1 ? "projets" : "projet"}`}
-          </p>
+        <div className="max-md:contents md:mt-[7vh] md:mb-[4vh] md:flex md:flex-wrap md:items-center md:justify-between md:gap-x-8 md:gap-y-4 md:border-t md:border-border md:pt-[2.4vh]">
+          {canFilter && (
+            <MobileFilters
+              projects={projects}
+              filters={filters}
+              domains={domains}
+              contexts={contexts}
+              onApply={update}
+            />
+          )}
+          <div className="hidden flex-wrap gap-x-6 gap-y-3 md:flex">
+            <FilterGroup
+              name="Cadre"
+              label="Filtrer par cadre"
+              value={filters.context}
+              options={contexts.map((context) => ({ value: context, label: CONTEXT_LABEL[context] }))}
+              onChange={(context) => update({ context })}
+            />
+            <FilterGroup
+              name="Domaine"
+              label="Filtrer par domaine"
+              value={filters.domain}
+              options={domains.map((domain) => ({ value: domain, label: DOMAIN_LABEL[domain] }))}
+              onChange={(domain) => update({ domain })}
+            />
+          </div>
+          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 type-label text-muted-foreground max-md:contents">
+            {/* Les statuts empruntent au cinéma : leur sens, en clair, une fois pour toutes. */}
+            {statuses.length > 0 ? (
+              <dl className="flex flex-wrap gap-x-5 gap-y-2 max-md:hidden" aria-label="Statuts">
+                {statuses.map((status) => (
+                  <div key={status} className="flex gap-[0.6em]">
+                    <dt className="text-foreground">{STATUS_LABEL[status]}</dt>
+                    <dd>{STATUS_MEANING[status]}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+            <p aria-live="polite" data-catalog-count className="max-md:sr-only">
+              {visible.length === 0
+                ? "Aucun projet"
+                : `${visible.length} ${visible.length > 1 ? "projets" : "projet"}`}
+            </p>
+          </div>
         </div>
       </div>
-      <div ref={grid}>
+      <div ref={grid} className="max-md:pt-2">
         {visible.length > 0 ? (
-          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-[1.6vw] min-[110rem]:grid-cols-4">
-            {visible.map((project) => (
-              <li key={project.slug} className={POSTER_SLOT}>
-                <Poster project={project} heading="h2" />
-              </li>
-            ))}
-          </ul>
+          <>
+            <MobileCatalog projects={visible} filtered={filtered} />
+            <ul className="hidden gap-4 md:grid md:grid-cols-2 lg:grid-cols-3 lg:gap-[1.6vw] min-[110rem]:grid-cols-4">
+              {visible.map((project) => (
+                <li key={project.slug} className={POSTER_SLOT}>
+                  <Poster project={project} heading="h2" />
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           // Deux filtres combinés peuvent ne rien laisser : on le dit, et on propose d'en sortir.
-          <div className="flex flex-col items-start gap-5 border-y border-border py-12 md:py-[8vh]">
+          <div className="flex flex-col items-start gap-5 border-b border-border py-8 md:border-t md:py-[8vh]">
             <p className="text-lead text-soft">Aucun projet ne correspond à ces deux filtres.</p>
             <Button variant="outline" size="label" onClick={() => update(NO_FILTER)}>
               Voir tous les projets

@@ -269,6 +269,55 @@
   }
 }
 
+/* La navigation prolonge le fond opaque de la barre Projets et Filtres. */
+@media (width < 48rem) {
+  .site-header[data-catalog] {
+    background: var(--background);
+    backdrop-filter: none;
+  }
+
+  .catalog-heading h1 {
+    font-size: clamp(2.25rem, 10vw, 3rem);
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+    padding-top: 0.08em;
+  }
+}
+
+@media (width < 48rem) and (height >= 35rem) {
+  .catalog-toolbar {
+    position: sticky;
+    top: var(--header-h);
+  }
+
+  /* Le dégradé tient dans l'espace avant la première affiche au repos. */
+  .catalog-toolbar::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 0.5rem;
+    background: linear-gradient(var(--background), transparent);
+    pointer-events: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .catalog-heading {
+        transform-origin: left center;
+        animation: compact-catalog-title linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 6rem;
+      }
+    }
+  }
+}
+
+@keyframes compact-catalog-title {
+  to {
+    transform: scale(0.86);
+  }
+}
+
 @media (min-width: 48rem) {
   :root {
     --gutter: 3.4vw;

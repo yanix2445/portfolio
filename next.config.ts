@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
 
 const isDev = process.env.NODE_ENV === "development";
+const lanHost = isDev && process.env.DEV_LAN_HOST?.trim();
 // Les previews Vercel chargent la barre d'outils Vercel depuis vercel.live.
 const isPreview = process.env.VERCEL_ENV === "preview";
 
@@ -43,6 +44,7 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  ...(lanHost ? { allowedDevOrigins: [lanHost] } : {}),
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   cacheComponents: true,
   partialPrefetching: true,
