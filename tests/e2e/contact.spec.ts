@@ -182,6 +182,21 @@ for (const viewport of [
 test.describe("contact sur le plus petit téléphone", () => {
   test.use({ viewport: { width: 320, height: 568 } });
 
+  test("garde les champs tactiles et une adresse longue lisible", async ({ page }) => {
+    await page.goto("/contact?motif=alternance");
+    const alternance = page.getByRole("radio", { name: "Alternance" });
+    await expect(alternance).toBeChecked();
+    await page.evaluate(() => document.fonts.ready);
+    const email = page.getByRole("textbox", { name: "E-mail" });
+    for (const control of [page.getByRole("textbox", { name: "Nom" }), email, alternance]) {
+      expect((await control.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    }
+
+    await email.fill("camille.martin@recrutement.equipe.infrastructure.exemple.fr");
+    expect(await email.evaluate((field) => field.scrollHeight <= field.clientHeight)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+
   test("le cadre du widget anti-spam n'élargit pas la page", async ({ page }) => {
     await page.goto("/contact");
     // Le widget réel fait au moins 300 px : on simule sa largeur dans son cadre.

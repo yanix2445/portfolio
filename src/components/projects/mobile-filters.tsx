@@ -83,7 +83,7 @@ export function MobileFilters({ projects, contexts, domains, filters, onApply }:
         <Button
           variant="secondary"
           className={cn(
-            "min-h-11 gap-2 rounded-full border-foreground/10 px-4 text-meta font-semibold transition-[scale,opacity] duration-100 active:opacity-70 motion-safe:active:scale-[0.97] max-[23rem]:px-3 md:hidden [@media(scripting:none)]:hidden",
+            "min-h-11 gap-2 border-foreground/10 px-4 text-meta font-semibold transition-[scale,opacity] duration-100 active:opacity-70 motion-safe:active:scale-[0.97] max-[23rem]:px-3 md:hidden [@media(scripting:none)]:hidden",
             active > 0 && "border-primary/40 bg-primary/10",
           )}
         >

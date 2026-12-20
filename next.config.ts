@@ -44,6 +44,8 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Sur téléphone, la pastille Next.js masque le nom dans le pied de page.
+  devIndicators: false,
   ...(lanHost ? { allowedDevOrigins: [lanHost] } : {}),
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   cacheComponents: true,

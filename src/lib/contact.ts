@@ -60,7 +60,7 @@ const REQUIRED_ENV = [
 
 /**
  * La clé de site Turnstile si le formulaire peut fonctionner de bout en bout, sinon `null`.
- * Il faut les quatre variables : un formulaire affiché sans clé d'envoi échouerait toujours.
+ * Sans les quatre variables, seul le développement permet de tester la saisie sans envoi.
  */
 export function contactSiteKey(env: Record<string, string | undefined>): string | null {
   return REQUIRED_ENV.every((name) => env[name]) ? (env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null) : null;

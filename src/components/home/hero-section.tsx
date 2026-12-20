@@ -55,8 +55,7 @@ export function HeroSection() {
           className="relative -mt-[min(27vw,8rem)] origin-bottom-left compact:@container roomy:absolute roomy:bottom-[calc(var(--hero-band)+2.4vh)] roomy:left-[3.1vw] roomy:mt-0"
           data-hero-title
         >
-          <p className="type-label mb-4 flex items-center gap-3 font-medium roomy:hidden">
-            <span aria-hidden className="ml-1 size-2 rounded-full bg-primary ring-4 ring-primary/20" />
+          <p className="type-label mb-4 font-medium roomy:hidden">
             Alternance · {OPENING.start}
           </p>
           <h1

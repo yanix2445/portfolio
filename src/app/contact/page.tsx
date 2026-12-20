@@ -1,10 +1,13 @@
-import { ArrowUpRight, CalendarDays, FileText, Mail } from "lucide-react";
+import { CalendarDays, FileText, Mail } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 
 import { BookCallLink } from "@/components/contact/book-call-link";
 import { ContactForm } from "@/components/contact/contact-form";
+import { Button } from "@/components/ui/button";
 import { contactSiteKey } from "@/lib/contact";
-import { BOOKING, CONTACT, CV_PATH, SITE_NAME } from "@/lib/site";
+import { OPENING } from "@/lib/profile";
+import { BOOKING, CONTACT, CV_PATH, OWNER, PORTRAIT, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -13,59 +16,117 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-// Les autres moyens de joindre Yanis, sur une ligne discrète sous le formulaire. Le CV est
-// dans l'en-tête ; LinkedIn et GitHub sont aussi dans le pied de page.
 const CHANNEL_LINK =
-  "text-foreground max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:gap-1.5 max-md:active:text-primary md:underline decoration-border underline-offset-4 transition-colors duration-200 hover:decoration-primary";
+  "text-foreground underline decoration-border underline-offset-4 transition-colors duration-200 hover:decoration-primary";
 const CHANNELS = [
   { label: CONTACT.email, href: `mailto:${CONTACT.email}` },
   { label: "LinkedIn", href: CONTACT.linkedin, rel: "noopener noreferrer me" },
   { label: "GitHub", href: CONTACT.github, rel: "noopener noreferrer me" },
 ] as const;
 
-// Sur téléphone, à côté du formulaire : les trois accès directs. LinkedIn, GitHub et
-// l'e-mail sont aussi dans le pied de page.
-const SHORTCUTS = [
-  { label: "Réserver un appel", href: BOOKING.url, booking: true, icon: CalendarDays },
-  { label: "E-mail", icon: Mail, href: `mailto:${CONTACT.email}` },
-  { label: "CV", icon: FileText, href: CV_PATH, external: true },
-] as const;
+const SHORTCUT =
+  "inline-flex min-h-11 min-w-11 items-center gap-1.5 active:text-primary motion-safe:transition-transform motion-safe:active:scale-[0.97]";
 
-// Le formulaire n'est proposé que si Turnstile et Resend sont configurés : sinon
-// (prévisualisation sans clés, par exemple), la page garde ses coordonnées directes.
-// La page est prérendue : seul ce choix est figé au build, aucun secret n'en sort.
+function MobileShortcuts() {
+  return (
+    <p className="flex flex-wrap items-center justify-between gap-x-2 text-meta md:hidden" data-contact-shortcuts>
+      <BookCallLink className={SHORTCUT}>
+        <CalendarDays aria-hidden className="size-4" />
+        {BOOKING.label}
+      </BookCallLink>
+      <a href={`mailto:${CONTACT.email}`} className={SHORTCUT}>
+        <Mail aria-hidden className="size-4" />
+        E-mail
+      </a>
+      <a href={CV_PATH} target="_blank" rel="noopener" className={SHORTCUT}>
+        <FileText aria-hidden className="size-4" />
+        CV
+      </a>
+    </p>
+  );
+}
+
+// Sans service d'envoi, l'adresse ouvre directement la messagerie du visiteur.
+// LinkedIn et GitHub restent accessibles juste en dessous, dans le pied de page.
+function MobileDirectContact() {
+  return (
+    <div className="mx-auto w-full max-w-md text-center md:hidden">
+      <div className="mx-auto aspect-square w-[min(100%,36svh,22rem)]">
+        <Image
+          {...PORTRAIT}
+          alt=""
+          sizes="(max-width: 48rem) 22rem, 0px"
+          className="size-full object-cover object-top [mask-image:radial-gradient(ellipse_closest-side,black_55%,transparent)]"
+        />
+      </div>
+      <p className="type-poster relative -mt-[0.7em] text-display-xl">
+        {OWNER.fullName}<span className="text-primary">.</span>
+      </p>
+      <p className="mt-4 text-lead font-medium">{OPENING.role}</p>
+      <p className="mt-1 text-meta text-soft">Alternance · 2 ans dès {OPENING.start}</p>
+      <div className="mt-[4svh] flex flex-wrap gap-2.5">
+        <Button asChild size="xl" className="basis-full">
+          <a href={`mailto:${CONTACT.email}`}>
+            <Mail aria-hidden className="size-5" />
+            {CONTACT.email}
+          </a>
+        </Button>
+        <Button asChild size="xl" variant="outline" className="grow px-2">
+          <BookCallLink>
+            <CalendarDays aria-hidden className="size-5 max-[22rem]:hidden" />
+            {BOOKING.label} · 15 min
+          </BookCallLink>
+        </Button>
+        <Button asChild size="xl" variant="outline" className="px-5 max-[22rem]:px-3">
+          <a href={CV_PATH} target="_blank" rel="noopener">
+            CV
+          </a>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// En développement, la saisie et la validation restent disponibles sans clés.
 export default function ContactPage() {
   const siteKey = contactSiteKey(process.env);
+  const showForm = Boolean(siteKey) || process.env.NODE_ENV === "development";
 
   return (
-    // Avec le formulaire, la page tient en un écran sur ordinateur, pied de page compris :
-    // titre borné par la hauteur, coordonnées resserrées, marges en hauteur d'écran.
     <section
       aria-labelledby="contact-title"
       className={cn(
-        "flex flex-col gap-8 px-gutter",
-        // Le contenu est centré dans la hauteur libre : pas de grand vide sous le formulaire.
-        siteKey
-          ? "flex-1 justify-center gap-2 py-2 md:gap-[4svh] md:py-[3svh]"
-          : "pt-12 pb-20 md:pt-[12vh] md:pb-[14vh]",
+        "flex flex-col px-gutter max-md:mx-auto max-md:w-full max-md:max-w-xl",
+        showForm
+          ? "flex-1 justify-center gap-[2.5svh] py-2 md:gap-[4svh] md:py-[3svh]"
+          : "max-md:flex-1 max-md:justify-center max-md:py-3 md:gap-8 md:pt-[12vh] md:pb-[14vh]",
       )}
     >
-      {/* La phrase à compléter tient lieu de titre visuel ; le titre de la page reste pour les
-          lecteurs d'écran et l'onglet du navigateur. */}
-      <header>
-        <h1 id="contact-title" className={cn(siteKey ? "sr-only" : "type-poster pt-[0.1em] text-display-xl")}>
+      <header className={showForm ? undefined : "max-md:sr-only"}>
+        <h1 id="contact-title" className={showForm ? "sr-only" : "type-poster pt-[0.1em] text-display-xl"}>
           Contact
         </h1>
-        <p className={cn("max-w-[64ch] text-body-sm text-muted-foreground", siteKey ? "max-md:sr-only" : "mt-[3vh]")}>
+        {showForm && (
+          <div className="flex items-center gap-3 md:hidden">
+            <Image {...PORTRAIT} alt="" sizes="64px" className="size-14 rounded-full object-cover object-top" />
+            <div>
+              <p className="type-poster text-display-sm">
+                {OWNER.fullName}<span className="text-primary">.</span>
+              </p>
+              <p className="text-meta text-soft">Réponse sous 48 à 72 h</p>
+            </div>
+          </div>
+        )}
+        <p className={cn("max-w-[64ch] text-body-sm text-muted-foreground max-md:sr-only", !showForm && "md:mt-[3vh]")}>
           Je cherche une alternance de 2 ans comme technicien systèmes et réseaux, dès septembre
           2027 : 3 jours en entreprise, 2 jours à l&apos;école. Écrivez-moi, ou réservez un appel de
           15 minutes.
         </p>
       </header>
 
-      <div className={cn("flex flex-col", siteKey ? "gap-1 md:gap-[4svh]" : "gap-10 md:mt-[3vh]")}>
-        {siteKey ? (
-          <div>
+      <div className={cn("flex flex-col", showForm ? "gap-1 md:gap-[4svh]" : "md:mt-[3vh]")}>
+        {showForm ? (
+          <>
             <ContactForm siteKey={siteKey} />
             <noscript>
               <p className="mt-6 text-body-sm text-soft">
@@ -73,54 +134,24 @@ export default function ContactPage() {
                 {CONTACT.email}.
               </p>
             </noscript>
-          </div>
-        ) : null}
+            <MobileShortcuts />
+          </>
+        ) : (
+          <MobileDirectContact />
+        )}
 
-        {siteKey ? (
-          // Sur téléphone, les autres chemins en une ligne de liens, sous l'envoi.
-          <p className="flex flex-wrap items-center justify-between gap-x-2 text-meta md:hidden" data-contact-shortcuts>
-            {SHORTCUTS.map((shortcut) => (
-              <span key={shortcut.label}>
-                {"booking" in shortcut ? (
-                  <BookCallLink className={CHANNEL_LINK}>
-                    <shortcut.icon aria-hidden className="size-4" />
-                    {shortcut.label}
-                  </BookCallLink>
-                ) : (
-                  <a
-                    href={shortcut.href}
-                    className={CHANNEL_LINK}
-                    {...("external" in shortcut ? { target: "_blank", rel: "noopener" } : {})}
-                  >
-                    <shortcut.icon aria-hidden className="size-4" />
-                    {shortcut.label}
-                  </a>
-                )}
-              </span>
-            ))}
-          </p>
-        ) : null}
-
-        {/* Les autres chemins, sur une ligne sous la phrase : l'appel, l'e-mail, les profils.
-            Le point termine la ligne quand elle passe à la ligne, jamais il ne la commence. */}
         <p
-          className={cn(
-            "border-t border-border text-body-sm text-soft max-md:divide-y max-md:[&_a]:w-full max-md:[&_a]:justify-between max-md:[&_a]:py-4 md:flex md:flex-wrap md:items-baseline md:gap-x-[0.8em] md:gap-y-1 md:pt-[2svh]",
-            siteKey ? "max-md:hidden" : "max-md:grid",
-          )}
+          className="hidden border-t border-border pt-[2svh] text-body-sm text-soft md:flex md:flex-wrap md:items-baseline md:gap-x-[0.8em] md:gap-y-1"
           data-contact-channels
         >
-          <span className="max-md:hidden">Ou bien :</span>
-          <span className="whitespace-nowrap max-md:after:hidden after:ml-[0.8em] after:text-muted-foreground after:content-['·']">
-            <BookCallLink className={CHANNEL_LINK}>
-              Réserver un appel de 15 min
-              <CalendarDays aria-hidden className="size-5 text-primary md:hidden" />
-            </BookCallLink>
+          <span>Ou bien :</span>
+          <span className="whitespace-nowrap after:ml-[0.8em] after:text-muted-foreground after:content-['·']">
+            <BookCallLink className={CHANNEL_LINK}>Réserver un appel de 15 min</BookCallLink>
           </span>
           {CHANNELS.map((channel) => (
             <span
               key={channel.href}
-              className="whitespace-nowrap max-md:after:hidden not-last:after:ml-[0.8em] not-last:after:text-muted-foreground not-last:after:content-['·']"
+              className="whitespace-nowrap not-last:after:ml-[0.8em] not-last:after:text-muted-foreground not-last:after:content-['·']"
             >
               <a
                 href={channel.href}
@@ -128,7 +159,6 @@ export default function ContactPage() {
                 {...("rel" in channel ? { target: "_blank", rel: channel.rel } : {})}
               >
                 {channel.label}
-                <ArrowUpRight aria-hidden className="size-5 text-primary md:hidden" />
               </a>
             </span>
           ))}
