@@ -201,6 +201,28 @@ test.describe("contact", () => {
     }
   });
 
+  test("le pied de page tient sur une ligne avec quatre liens tactiles sur mobile", async ({ page }) => {
+    await page.goto("/contact");
+    const footer = page.getByRole("contentinfo");
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 375, 390, 575]) {
+      await page.setViewportSize({ width, height: 812 });
+      const links = footer.getByRole("link");
+      await expect(links).toHaveCount(4);
+      const row = await footer.locator("p, a").evaluateAll((items) =>
+        items.map((item) => {
+          const { top, height, width } = item.getBoundingClientRect();
+          return { center: Math.round(top + height / 2), height, width };
+        }),
+      );
+      for (const link of row.slice(1)) {
+        expect(link.center).toBe(row[0].center);
+        expect(Math.min(link.width, link.height)).toBeGreaterThanOrEqual(44);
+      }
+      expect(await footer.evaluate((el) => el.scrollWidth)).toBe(width);
+    }
+  });
+
   test("le footer pointe vers les vrais profils", async ({ page }) => {
     await page.goto("/");
     const footer = page.getByRole("contentinfo");

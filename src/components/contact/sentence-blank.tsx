@@ -72,11 +72,9 @@ export function SentenceBlank({
   return (
     <>
       <textarea ref={field} rows={1} className={className} onKeyDown={blockNewline} {...props} />
-      <span
-        ref={mirror}
-        aria-hidden
-        className="pointer-events-none invisible absolute top-0 left-0 px-[0.1em] whitespace-pre normal-case"
-      />
+      <span aria-hidden className="invisible absolute top-0 left-0 size-0 overflow-hidden">
+        <span ref={mirror} className="inline-block px-[0.1em] whitespace-pre normal-case" />
+      </span>
     </>
   );
 }

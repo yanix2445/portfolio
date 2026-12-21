@@ -19,6 +19,8 @@ export type ContentMeta = {
   summary: string;
   /** Titre de l'onglet et des résultats de recherche, si `title` est trop long (60 caractères avec « · Yanis Harrat »). */
   seoTitle?: string;
+  /** Titre court pour la liste mobile de veille. L'article conserve son titre complet. */
+  shortTitle?: string;
   /** Meta description, si `summary` dépasse 160 caractères. Le résumé affiché ne change pas. */
   description?: string;
   /** Date ISO `YYYY-MM-DD`. */

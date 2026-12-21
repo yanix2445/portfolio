@@ -52,7 +52,7 @@ function focusFirstInvalid(form: HTMLFormElement | null, errors: ContactErrors) 
 
 // Formulaire de contact. Les champs sont validés ici pour répondre tout de suite, puis
 // revalidés par la Server Action, qui vérifie le jeton Turnstile avant tout envoi.
-export function ContactForm({ siteKey }: { siteKey: string }) {
+export function ContactForm({ siteKey }: { siteKey: string | null }) {
   const form = useRef<HTMLFormElement>(null);
   const { reason, messageLength, saveDraft, chooseReason, clearDraft } = useContactDraft(form);
   const { waiting, waitForToken, resetWidget, widget } = useTurnstileGate(form);
@@ -93,6 +93,11 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
       return;
     }
     setClientErrors(null);
+    if (!siteKey) {
+      event.preventDefault();
+      toast.info("Formulaire valide. Aucun message envoyé en mode local.");
+      return;
+    }
     if (!data.get(TURNSTILE_FIELD)) {
       event.preventDefault();
       waitForToken();
@@ -115,7 +120,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
   // au focus (rouge en erreur). Il indique le focus à la place du contour, sans animation si
   // le visiteur réduit les animations.
   const blank =
-    "inline-block max-w-full resize-none overflow-hidden border-0 bg-transparent px-[0.1em] pb-[0.04em] align-baseline [overflow-wrap:anywhere] [font:inherit] [letter-spacing:inherit] normal-case text-primary outline-none [--blank-accent:var(--color-primary)] [--blank-line:var(--color-border)] bg-[image:linear-gradient(var(--blank-accent),var(--blank-accent)),linear-gradient(var(--blank-line),var(--blank-line))] bg-[length:0%_2px,100%_2px] bg-[position:0_100%,0_100%] bg-no-repeat transition-[background-size] duration-300 ease-poster motion-reduce:transition-none placeholder:text-muted-foreground/60 hover:[--blank-line:var(--color-soft)] focus-visible:bg-[length:100%_2px,100%_2px] aria-invalid:[--blank-accent:var(--color-destructive)] aria-invalid:bg-[length:100%_2px,100%_2px]";
+    "inline-block max-w-full resize-none overflow-hidden border-0 bg-transparent px-[0.1em] pb-[0.04em] align-baseline [overflow-wrap:anywhere] [font:inherit] [letter-spacing:inherit] normal-case text-primary outline-none [--blank-accent:var(--color-primary)] [--blank-line:var(--color-border)] bg-[image:linear-gradient(var(--blank-accent),var(--blank-accent)),linear-gradient(var(--blank-line),var(--blank-line))] bg-[length:0%_2px,100%_2px] bg-[position:0_100%,0_100%] bg-no-repeat transition-[background-size] duration-300 ease-poster motion-reduce:transition-none max-md:min-h-11 max-md:py-2 max-md:align-middle max-md:bg-[position:0_calc(100%-0.25rem)] max-md:placeholder:text-muted-foreground md:placeholder:text-muted-foreground/60 hover:[--blank-line:var(--color-soft)] focus-visible:bg-[length:100%_2px,100%_2px] aria-invalid:[--blank-accent:var(--color-destructive)] aria-invalid:bg-[length:100%_2px,100%_2px]";
 
   return (
     <form ref={form} action={formAction} onSubmit={handleSubmit} onInput={saveDraft} noValidate>
@@ -123,9 +128,9 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
           s'écrivent dans les blancs ; le message vient dessous. */}
       {/* Sur grand écran, la phrase à gauche, le message et l'envoi à droite : la page tient en
           un écran même sur un portable bas. */}
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-start md:gap-x-[5vw]">
+      <div className="grid grid-cols-1 gap-3 md:gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-start md:gap-x-[5vw]">
       <div>
-      <div className="type-poster text-display-sentence" data-contact-sentence>
+      <div className="type-poster text-display-sentence max-md:text-synopsis max-md:font-black" data-contact-sentence>
         <p>
           Bonjour, je suis{" "}
           <label htmlFor="name" className="sr-only">
@@ -198,7 +203,12 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
                     /
                   </span>
                 ) : null}
-                <ToggleGroupItem value={value}>{label}</ToggleGroupItem>
+                <ToggleGroupItem
+                  value={value}
+                  className="max-md:min-h-11 max-md:[-webkit-text-stroke-width:0] max-md:data-[state=off]:text-muted-foreground max-md:underline max-md:decoration-border max-md:underline-offset-4 max-md:data-[state=on]:decoration-primary"
+                >
+                  {label}
+                </ToggleGroupItem>
               </span>
             ))}
           </ToggleGroup>
@@ -227,8 +237,8 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
             minLength={CONTACT_LIMITS.messageMin}
             maxLength={CONTACT_LIMITS.message}
             defaultValue={failed?.fields?.message}
-            placeholder="Le poste, l'équipe, ce que vous attendez de l'alternance…"
-            className="max-h-[30svh] min-h-12 md:min-h-[14svh]"
+            placeholder={reason === "alternance" ? "Le poste, l’équipe, les missions…" : "Votre message…"}
+            className="max-h-[30svh] min-h-[clamp(4rem,11svh,9rem)] max-md:rounded-xl max-md:border max-md:bg-secondary max-md:px-3.5 max-md:py-3 md:min-h-[14svh]"
             aria-invalid={Boolean(errors.message)}
             aria-describedby={messageDescription}
           />
@@ -249,28 +259,34 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
 
         {/* Anti-spam discret : invisible, sauf si Cloudflare demande de cocher une case.
             Il fait alors 300 px de large ; sur un écran plus étroit, son cadre défile. */}
-        <div className="overflow-x-auto empty:hidden">
-          <Turnstile
-            {...widget}
-            siteKey={siteKey}
-            options={{
-              theme: "dark",
-              language: "fr",
-              size: "normal",
-              appearance: "interaction-only",
-            }}
-          />
-        </div>
+        {siteKey && (
+          <div className="overflow-x-auto empty:hidden">
+            <Turnstile
+              {...widget}
+              siteKey={siteKey}
+              options={{
+                theme: "dark",
+                language: "fr",
+                size: "normal",
+                appearance: "interaction-only",
+              }}
+            />
+          </div>
+        )}
 
         {/* La signature de la phrase : l'envoi, le délai de réponse et la confidentialité. */}
         <div className="flex flex-col gap-3 md:gap-[1.6svh]">
           <FieldDescription className="max-md:text-caption">
-            Réponse sous 48 à 72 h. Rien n&apos;est conservé par le
-            site. <Link href="/mentions-legales">Mentions légales et confidentialité</Link>
+            <span className="max-md:hidden">Réponse sous 48 à 72 h. Rien n&apos;est conservé par le site. </span>
+            <Link href="/mentions-legales">Mentions légales et confidentialité</Link>
           </FieldDescription>
           <Button type="submit" size="xl" aria-disabled={busy} className="w-full">
             {busy ? <Spinner aria-label="Envoi en cours" /> : null}
-            Envoyer<span className="sr-only"> le message</span>
+            {siteKey ? (
+              <>Envoyer<span className="sr-only"> le message</span></>
+            ) : (
+              "Tester sans envoyer"
+            )}
             <span aria-hidden>→</span>
           </Button>
         </div>
